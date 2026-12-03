@@ -1,0 +1,371 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const allArticles = (await getCollection('articles')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const featuredArticles = allArticles.slice(0, 3);
+
+const saints = (await getCollection('saints')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const pillars = [
+  {
+    icon: '✠',
+    title: '认识信仰与教义',
+    desc: '系统了解天主教的起源、天主圣三、七件圣事与常见信仰问答，温和解答初次接触者的疑惑。',
+    href: '/faith',
+    cta: '进入信仰入门',
+  },
+  {
+    icon: '❦',
+    title: '常用经文与玫瑰经',
+    desc: '收录天主经、圣母经、信经、三钟经及按星期切换的玫瑰经四组二十端奥迹默想指南。',
+    href: '/prayers',
+    cta: '开始今日祈祷',
+  },
+  {
+    icon: '✦',
+    title: '每日圣言与圣人',
+    desc: '认识天主教礼仪年历四季色彩，学习圣言诵读（Lectio Divina），品读历代圣人芳表。',
+    href: '/liturgy',
+    cta: '阅读圣言与圣人',
+  },
+  {
+    icon: '✎',
+    title: '福传文章专栏',
+    desc: '聚焦信仰与现代生活、礼仪释义、教会历史与灵修分享，支持持续更新阅读。',
+    href: '/articles',
+    cta: '浏览全部文章',
+  },
+];
+---
+
+<Layout title="首页">
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">✠ CATHOLIC EVANGELIZATION · 天主教福传与灵修</div>
+        <h1>我是世界的光；<br />跟随我的，决不在黑暗中行走</h1>
+        <p class="hero-lead">
+          欢迎来到<strong>真光福传（Lux Vera）</strong>。这里是一处安静而庄重的中文天主教信仰空间——无论你是第一次走进教会大门的慕道朋友，还是在忙碌日常中渴望重拾祈祷节奏的教友，愿天主的平安与光明在此陪伴你。
+        </p>
+        <div class="btn-group">
+          <a href="/faith" class="btn btn-gold">认识天主教信仰</a>
+          <a href="/prayers" class="btn btn-outline-light">阅读常用经文与玫瑰经</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="今日圣言精选">
+        <div class="hero-card-label">今日福音默想 · VERBUM DEI</div>
+        <blockquote>
+          「凡劳苦和负重担的，你们都到我跟前来，我要使你们安息。你们背起我的轭，跟我学罢！因为我是良善心谦的：这样你们必要找得你们灵魂的安息。」
+        </blockquote>
+        <cite>——《玛窦福音》11:28–29</cite>
+        <div class="hero-card-footer">
+          <a href="/liturgy">学习圣言诵读（Lectio Divina）→</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Core Sections -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">信仰导览</div>
+        <h2>在真理与仁爱中认识天主</h2>
+        <p>两千年的教会传统，涵盖理性的思考、圣经的启示、礼仪的美善与日常的祈祷生活。</p>
+      </div>
+
+      <div class="grid-2">
+        {pillars.map((item) => (
+          <article class="card card-accent pillar-card">
+            <div class="pillar-icon" aria-hidden="true">{item.icon}</div>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+            <a href={item.href} class="pillar-link">{item.cta} →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">福传专栏</div>
+        <h2>精选信仰文章</h2>
+        <p>以平和清晰的方式探讨教义、礼仪、祈祷与当代人的心灵追寻。</p>
+      </div>
+
+      <div class="grid-3">
+        {featuredArticles.map((article) => (
+          <article class="card article-card">
+            <div class="card-meta">
+              <span class="badge">{article.data.category}</span>
+              <time datetime={article.data.pubDate.toISOString()}>
+                {article.data.pubDate.toLocaleDateString('zh-CN', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+            </div>
+            <h3>
+              <a href={`/articles/${article.id}`} class="article-title-link">
+                {article.data.title}
+              </a>
+            </h3>
+            <p class="article-desc">{article.data.description}</p>
+            <a href={`/articles/${article.id}`} class="read-more">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="/articles" class="btn btn-outline">查看全部专栏文章</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Saints Preview -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">圣人云集</div>
+        <h2>跨越千年的信仰见证</h2>
+        <p>圣人并非生来完美，而是让天主的恩宠照进生命裂缝的平凡人。</p>
+      </div>
+
+      <div class="grid-2">
+        {saints.slice(0, 2).map((saint) => (
+          <article class="card card-burgundy saint-preview">
+            <div class="card-meta">
+              <span class="badge">瞻礼日：{saint.data.feastDay}</span>
+              <span>{saint.data.era}</span>
+            </div>
+            <h3>{saint.data.name}</h3>
+            <p class="saint-latin">{saint.data.latinName}</p>
+            <blockquote class="saint-quote">「{saint.data.quote}」</blockquote>
+            <p class="saint-summary">{saint.data.summary}</p>
+          </article>
+        ))}
+      </div>
+
+      <div style="text-align: center; margin-top: 2rem;">
+        <a href="/liturgy#saints" class="btn btn-outline">阅读更多圣人传记与礼仪年历</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Invitation Banner -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <div class="eyebrow" style="color: var(--accent-gold-soft);">慕道与同行</div>
+          <h2>想进一步了解天主教，或第一次走进教堂？</h2>
+          <p>
+            我们为你准备了简明的慕道入门指引与首次参礼小贴士，也欢迎你发送代祷意向或交流信仰疑问。
+          </p>
+        </div>
+        <div class="btn-group">
+          <a href="/contact" class="btn btn-gold">查看慕道与联系指引</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    background: linear-gradient(150deg, #0d1b30 0%, #162b49 52%, #2b2233 100%);
+    color: var(--text-light);
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    border-bottom: 3px solid var(--accent-gold);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero .eyebrow {
+    color: var(--accent-gold-soft);
+  }
+
+  .hero h1 {
+    color: #fff;
+    margin-bottom: 1.1rem;
+    line-height: 1.32;
+  }
+
+  .hero-lead {
+    color: rgba(246, 241, 231, 0.88);
+    font-size: 1.06rem;
+    margin: 0 0 1.85rem;
+    max-width: 58ch;
+  }
+
+  .hero-card {
+    background: rgba(255, 253, 249, 0.06);
+    border: 1px solid rgba(230, 212, 173, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 1.85rem;
+    backdrop-filter: blur(6px);
+  }
+
+  .hero-card-label {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-gold-soft);
+    margin-bottom: 1rem;
+  }
+
+  .hero-card blockquote {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.95;
+    color: #fffdf9;
+  }
+
+  .hero-card cite {
+    display: block;
+    margin-top: 1rem;
+    font-style: normal;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--accent-gold-soft);
+  }
+
+  .hero-card-footer {
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(230, 212, 173, 0.22);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+  }
+
+  .hero-card-footer a {
+    color: var(--accent-gold-soft);
+    text-decoration: none;
+  }
+
+  .hero-card-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .pillar-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pillar-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 10px;
+    background: var(--bg-cream);
+    color: var(--accent-burgundy);
+    border: 1px solid var(--border-gold);
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .pillar-card p {
+    color: var(--text-muted);
+    margin: 0 0 1.2rem;
+    flex: 1;
+  }
+
+  .pillar-link,
+  .read-more {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--accent-burgundy);
+  }
+
+  .article-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-title-link {
+    text-decoration: none;
+    color: var(--bg-navy);
+  }
+
+  .article-title-link:hover {
+    color: var(--accent-burgundy);
+  }
+
+  .article-desc {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0 0 1.2rem;
+    flex: 1;
+  }
+
+  .saint-latin {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--accent-gold);
+    margin: -0.45rem 0 0.85rem;
+  }
+
+  .saint-quote {
+    margin: 0 0 0.9rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-parchment);
+    border-left: 3px solid var(--accent-gold);
+    color: var(--bg-navy);
+    font-size: 0.98rem;
+  }
+
+  .saint-summary {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .cta-banner {
+    background: linear-gradient(135deg, var(--bg-navy-deep), var(--bg-navy));
+    color: var(--text-light);
+    border-radius: var(--radius-lg);
+    padding: clamp(2rem, 4vw, 3rem);
+    border: 1px solid rgba(201, 164, 92, 0.45);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgba(246, 241, 231, 0.86);
+    margin: 0;
+    max-width: 58ch;
+  }
+
+  @media (max-width: 860px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

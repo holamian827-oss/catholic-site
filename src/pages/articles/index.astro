@@ -1,0 +1,168 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['全部', ...Array.from(new Set(articles.map((a) => a.data.category)))];
+---
+
+<Layout
+  title="福传专栏"
+  description="真光福传天主教信仰文章、灵修札记、礼仪释义与圣经默想专栏。"
+>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">SCRIPTA · 福传文章与灵修分享</div>
+      <h1>福传专栏</h1>
+      <p class="lead">
+        在这里阅读关于天主教教义、礼仪美感、圣经默想与当代信仰生活的深度文章。所有文章均以 Markdown 维护并持续更新。
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label="按分类筛选文章">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class="filter-btn"
+            data-category={cat}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="grid-2" id="articles-grid">
+        {articles.map((article) => (
+          <article class="card card-accent article-item" data-category={article.data.category}>
+            <div class="card-meta">
+              <span class="badge">{article.data.category}</span>
+              <time datetime={article.data.pubDate.toISOString()}>
+                {article.data.pubDate.toLocaleDateString('zh-CN', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+              <span>· {article.data.author}</span>
+            </div>
+
+            <h2>
+              <a href={`/articles/${article.id}`} class="article-link">
+                {article.data.title}
+              </a>
+            </h2>
+            <p class="article-desc">{article.data.description}</p>
+
+            {article.data.tags.length > 0 && (
+              <div class="tag-row">
+                {article.data.tags.map((tag) => (
+                  <span class="tag">#{tag}</span>
+                ))}
+              </div>
+            )}
+
+            <a href={`/articles/${article.id}`} class="read-link">阅读全文 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('.article-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.category || '全部';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach((item) => {
+        const match = selected === '全部' || item.dataset.category === selected;
+        item.hidden = !match;
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--bg-navy);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    background: var(--bg-navy);
+    color: var(--text-light);
+    border-color: var(--bg-navy);
+  }
+
+  .article-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-item h2 {
+    font-size: 1.32rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .article-link {
+    color: var(--bg-navy);
+    text-decoration: none;
+  }
+
+  .article-link:hover {
+    color: var(--accent-burgundy);
+  }
+
+  .article-desc {
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+    flex: 1;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .tag {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: var(--bg-parchment);
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+  }
+
+  .read-link {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+</style>

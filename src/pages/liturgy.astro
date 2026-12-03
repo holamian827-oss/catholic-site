@@ -1,0 +1,276 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const rawSaints = (await getCollection('saints')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const saintsWithContent = await Promise.all(
+  rawSaints.map(async (saint) => {
+    const { Content } = await render(saint);
+    return { saint, Content };
+  })
+);
+
+const liturgicalSeasons = [
+  {
+    name: '将临期（Advent）',
+    colorName: '礼仪色：紫色',
+    colorHex: '#5B327A',
+    period: '圣诞节前四个主日',
+    desc: '新礼仪年的开端。教会怀着喜乐的期待与心灵的警醒，准备迎接基督的降生与末世的再来。',
+  },
+  {
+    name: '圣诞期（Christmas）',
+    colorName: '礼仪色：白色 / 金色',
+    colorHex: '#C5A059',
+    period: '12月25日至主受洗节',
+    desc: '欢庆天主圣言降生成人、居住在我们中间的奥迹，涵盖圣家节、天主之母节与主显节。',
+  },
+  {
+    name: '四旬期（Lent）',
+    colorName: '礼仪色：紫色',
+    colorHex: '#5B327A',
+    period: '圣灰礼仪日至圣周四（40天）',
+    desc: '以祈祷、守斋与施舍回应天主的慈悲，与基督一同走过旷野与苦路，预备迎接复活奥迹。',
+  },
+  {
+    name: '复活期（Easter）',
+    colorName: '礼仪色：白色 / 金色',
+    colorHex: '#C5A059',
+    period: '复活节至圣神降临节（50天）',
+    desc: '教会最隆重喜乐的季节，欢呼基督战胜死亡、赐予世人崭新的永生希望。',
+  },
+  {
+    name: '常年期（Ordinary Time）',
+    colorName: '礼仪色：绿色',
+    colorHex: '#2E6B47',
+    period: '全年其余 33 或 34 周',
+    desc: '象征生命的成长与希望。在平淡日常中借着连续宣读福音，一步步跟随基督学习爱与服务。',
+  },
+  {
+    name: '圣神降临与殉道瞻礼',
+    colorName: '礼仪色：红色',
+    colorHex: '#8E1D26',
+    period: '圣枝主日、圣周五、圣神降临及殉道圣人日',
+    desc: '红色象征圣神的火焰与基督及殉道圣人为真理倾流的鲜血，激励信友勇敢作证。',
+  },
+];
+---
+
+<Layout
+  title="圣言与圣人"
+  description="天主教每日圣言默想指引、礼仪年历季节色彩说明与历代圣人传记。"
+>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">ANNUS LITURGICUS · 圣言、礼仪与圣人</div>
+      <h1>每日读经、礼仪年历与圣人故事</h1>
+      <p class="lead">
+        教会在周而复始的礼仪年中，带领我们借着《圣经》圣言与圣人芳表，把每一天都转化为与主同行的朝圣之路。
+      </p>
+    </div>
+  </section>
+
+  <!-- Daily Reading & Lectio Divina -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">每日圣言</div>
+        <h2>如何在日常中阅读每日弥撒圣经</h2>
+        <p>普世天主教会每天都有统一的弥撒读经安排，让全世界的信友在同一天聆听同一段天主圣言。</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-accent">
+          <h3>圣言诵读四步法（Lectio Divina）</h3>
+          <ol class="lectio-list">
+            <li><strong>诵读（Lectio）</strong>：安静缓慢地读一遍当日福音，留意触动内心的词句。</li>
+            <li><strong>默想（Meditatio）</strong>：问自己：「主今天透过这句话想向我传递什么平安或提醒？」</li>
+            <li><strong>祈祷（Oratio）</strong>：以感恩、赞美或坦诚的祈求回应天主。</li>
+            <li><strong>默观（Contemplatio）</strong>：放下言语与忧虑，在天主的慈爱注视中静静安息。</li>
+          </ol>
+          <a href="/articles/lectio-divina-guide" style="font-family: var(--font-sans); font-weight: 600;">阅读完整圣言诵读指南 →</a>
+        </article>
+
+        <article class="card card-burgundy">
+          <h3>今日默想与权威每日读经入口</h3>
+          <p style="color: var(--text-muted); margin-top: 0;">
+            「你的话是我步履前的灵灯，是我路途上的光明。」（咏 119:105）
+          </p>
+          <p style="color: var(--text-muted);">
+            为确保每日弥撒经文与思高圣经译本准确无误，推荐配合以下权威天主教资源收听或阅读当日完整读经：
+          </p>
+          <ul class="resource-links">
+            <li>
+              <a href="https://www.vaticannews.va/zh/word-of-the-day.html" target="_blank" rel="noopener noreferrer">
+                梵蒂冈新闻网 · 每日圣言与教宗默想 ↗
+              </a>
+            </li>
+            <li>
+              <a href="https://www.vatican.va/chinese/" target="_blank" rel="noopener noreferrer">
+                圣座官方网站（中文文献与教理）↗
+              </a>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liturgical Calendar -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">礼仪年历</div>
+        <h2>认识教会的礼仪季节与圣衣色彩</h2>
+        <p>走进教堂时，你可以通过祭台布和神父祭披的颜色，一眼辨认教会当前正处于哪一个礼仪季节。</p>
+      </div>
+
+      <div class="grid-3">
+        {liturgicalSeasons.map((season) => (
+          <article class="card season-card">
+            <div class="season-swatch">
+              <span class="swatch-dot" style={`background-color: ${season.colorHex};`} aria-hidden="true"></span>
+              <span>{season.colorName}</span>
+            </div>
+            <h3>{season.name}</h3>
+            <p class="season-period">{season.period}</p>
+            <p class="season-desc">{season.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Saints Stories -->
+  <section class="section" id="saints">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">诸圣相通</div>
+        <h2>历代圣人传记</h2>
+        <p>他们是教会历史上闪耀的星辰，在不同的时代以各自独特的方式活出了福音的喜乐。</p>
+      </div>
+
+      <div class="grid-2">
+        {saintsWithContent.map(({ saint, Content }) => (
+          <article class="card card-accent saint-card">
+            <div class="card-meta">
+              <span class="badge">瞻礼日：{saint.data.feastDay}</span>
+              <span>{saint.data.era}</span>
+            </div>
+            <h3>{saint.data.name}</h3>
+            <div class="saint-latin">{saint.data.latinName}</div>
+            <div class="saint-patron">主保：{saint.data.patronage}</div>
+            <blockquote class="saint-quote">「{saint.data.quote}」</blockquote>
+            <div class="saint-body">
+              <Content />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lectio-list {
+    padding-left: 1.3rem;
+    margin: 0 0 1.2rem;
+    color: var(--text-muted);
+  }
+
+  .lectio-list li {
+    margin-bottom: 0.55rem;
+  }
+
+  .resource-links {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+  }
+
+  .resource-links a {
+    display: inline-block;
+    padding: 0.55rem 0.9rem;
+    background: var(--bg-parchment);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .resource-links a:hover {
+    border-color: var(--accent-gold);
+  }
+
+  .season-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .swatch-dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+  }
+
+  .season-period {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: var(--accent-burgundy);
+    margin: -0.35rem 0 0.75rem;
+    font-weight: 500;
+  }
+
+  .season-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .saint-latin {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--accent-gold);
+    margin: -0.45rem 0 0.35rem;
+  }
+
+  .saint-patron {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: var(--accent-burgundy);
+    margin-bottom: 0.9rem;
+  }
+
+  .saint-quote {
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-parchment);
+    border-left: 3px solid var(--accent-gold);
+    color: var(--bg-navy);
+    font-size: 0.98rem;
+  }
+
+  .saint-body {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .saint-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

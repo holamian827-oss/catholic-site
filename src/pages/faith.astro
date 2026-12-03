@@ -1,0 +1,163 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const sacraments = [
+  {
+    group: '入门圣事',
+    name: '圣洗圣事（Baptism）',
+    desc: '基督徒生活的门户。借着水与圣神，我们从原罪中获得释放，重生为天主的儿女，加入基督的奥体——教会。',
+  },
+  {
+    group: '入门圣事',
+    name: '坚振圣事（Confirmation）',
+    desc: '满全洗礼的恩宠，领受圣神的丰沛沛恩，使教友更坚固地与教会结合，勇于在生活中为基督作证。',
+  },
+  {
+    group: '入门圣事',
+    name: '圣体圣事（Eucharist）',
+    desc: '整个基督徒生活的泉源与高峰。在弥撒中，麦面饼与葡萄酒转化为基督真实的圣体圣血，滋养信友的灵性生命。',
+  },
+  {
+    group: '治疗圣事',
+    name: '和好圣事（Reconciliation）',
+    desc: '又称告解圣事。领洗后若因软弱跌倒犯罪，可借着真诚痛悔与向司铎告明，领受天主慈悲的宽恕与平安。',
+  },
+  {
+    group: '治疗圣事',
+    name: '病人傅油圣事（Anointing of the Sick）',
+    desc: '当信友身患重病或年迈体弱时，教会为其傅圣油祈祷，赐予心灵力量、平安，并在合乎主旨时助其康复。',
+  },
+  {
+    group: '服务共融圣事',
+    name: '圣秩圣事（Holy Orders）',
+    desc: '延续基督托付给宗徒的牧职，分为主教、司铎（神父）与执事三级，为天主子民宣讲圣道与施行圣事。',
+  },
+  {
+    group: '服务共融圣事',
+    name: '婚配圣事（Matrimony）',
+    desc: '一男一女在天主前缔结终身不渝、彼此忠贞且向生命敞开的爱情盟约，成为「家庭教会」的基石。',
+  },
+];
+
+const faqs = [
+  {
+    q: '天主教和基督教（新教）是什么关系？',
+    a: '广义的基督宗教（Christianity）包含天主教、东正教与十六世纪宗教改革后兴起的基督新教（中文日常语境常简称为「基督教」）。三者同信唯一的天主（上帝）、圣三奥迹与耶稣基督的救赎；天主教则完整承袭了自宗徒圣伯多禄以来两千年不间断的教会传承、七件圣事、普世教宗共融以及圣经与圣传并重的教义体系。',
+  },
+  {
+    q: '天主教徒是「拜圣母」或「拜偶像」吗？',
+    a: '不是。天主教在教义上严格区分「朝拜（Latria）」与「敬礼（Dulia）」。唯有造物主天主配受朝拜；圣母玛利亚与历代圣人是受造物，我们尊敬圣母是因为天主拣选她成为耶稣的母亲，并请她像温柔的慈母一样在天主台前为我们转祷，正如我们在世上也会请亲友为我们祈祷一样。教堂中的圣像与十字架则是帮助心灵凝神祈祷的视觉标记，犹如我们珍藏挚爱亲人的照片。',
+  },
+  {
+    q: '信仰天主教和现代科学冲突吗？',
+    a: '不冲突。天主教坚信真理同出于天主，因此「信仰与理性犹如两翼，使人类精神得以飞翔而默观真理」（圣若望保禄二世）。历史上许多重要科学家都是虔诚的天主教徒甚至神职人员，例如现代遗传学之父孟德尔神父、提出「宇宙大爆炸理论」的勒梅特神父，以及梵蒂冈天文台的历代天文学家。',
+  },
+  {
+    q: '我还不是教友，可以走进天主教堂吗？',
+    a: '非常欢迎！天主教堂在开放时间内向所有人敞开。无论你想安静坐一会儿、感受教堂氛围，还是旁听主日弥撒，都可以自由入座。只需保持轻声安静、尊重礼仪；在领圣体环节留座静默祈祷即可。',
+  },
+  {
+    q: '如果我想深入学习并领洗成为天主教徒，该怎么做？',
+    a: '成年人通常通过参加本地堂区的「慕道班（RCIA）」认识信仰。慕道期一般为半年至一年左右，期间你可以自由提问、阅读《圣经》与《天主教教理》、体验团体生活，没有任何强迫。确认自己的信仰意愿后，通常在每年复活节前夕的守夜礼中领受洗礼。',
+  },
+];
+---
+
+<Layout
+  title="认识信仰"
+  description="天主教核心教义、天主圣三、七件圣事及常见信仰问题解答。"
+>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">FIDES ET RATIO · 信仰与理性</div>
+      <h1>认识天主教信仰</h1>
+      <p class="lead">
+        天主教不是一套冰冷的规条，而是人与造物主天主之间爱的相遇——认识他、信赖他、并在基督的教会内活出丰盛的生命。
+      </p>
+    </div>
+  </section>
+
+  <!-- Core Beliefs -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">核心信理</div>
+        <h2>天主教信仰的三大基石</h2>
+        <p>两千年来，普世教会以简洁而深邃的《信经》宣认以下核心真理。</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card card-accent">
+          <h3>一、唯一的天主圣三</h3>
+          <p>
+            我们相信宇宙万物有一位全能、全善的创造者。唯一的天主内有三个位格——<strong>圣父、圣子、圣神</strong>，三位一体，在本质上完全合一，彼此之间是永恒圆融的爱。
+          </p>
+        </article>
+        <article class="card card-accent">
+          <h3>二、道成肉身与救赎</h3>
+          <p>
+            天主如此爱世人，竟派遣唯一圣子耶稣基督降生成人。他宣讲天国福音，甘愿在十字架上受难流血，并于第三日荣耀复活，战胜罪恶与死亡，为我们开启永生之门。
+          </p>
+        </article>
+        <article class="card card-accent">
+          <h3>三、至一至圣至公的教会</h3>
+          <p>
+            基督将教会建立在以圣伯多禄为首的宗徒磐石上，并派遣圣神常驻其中。教会借着宣讲圣言、施行圣事与实践爱德，跨越两千年时空将救恩带给每一代人。
+          </p>
+        </article>
+      </div>
+
+      <div class="ornament-divider" aria-hidden="true">✠</div>
+
+      <div class="scripture-box">
+        <blockquote>
+          「天主竟这样爱了世界，甚至赐下了自己的独生子，使凡信他的人不至丧亡，反而获得永生。」
+        </blockquote>
+        <cite>——《若望福音》3:16</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seven Sacraments -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">恩宠的标记</div>
+        <h2>天主教的七件圣事</h2>
+        <p>圣事是基督亲自建立、托付给教会的有形标记，借此将天主无形的恩宠赐予信友生命中的每个关键阶段。</p>
+      </div>
+
+      <div class="grid-2">
+        {sacraments.map((item) => (
+          <article class="card card-burgundy">
+            <div class="card-meta">
+              <span class="badge">{item.group}</span>
+            </div>
+            <h3>{item.name}</h3>
+            <p style="margin: 0; color: var(--text-muted);">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container-narrow">
+      <div class="section-head">
+        <div class="eyebrow">常见问答</div>
+        <h2>初识天主教常有的五个问题</h2>
+        <p>点击下方问题即可展开阅读详细说明。</p>
+      </div>
+
+      {faqs.map((item, idx) => (
+        <details class="accordion" open={idx === 0}>
+          <summary>{item.q}</summary>
+          <div class="accordion-body">
+            <p>{item.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+</Layout>
