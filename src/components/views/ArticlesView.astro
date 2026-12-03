@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { DICTIONARY, LANG_META, localePath, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = DICTIONARY[lang].articles;
+const dateLocale = LANG_META[lang].dateLocale;
+
+const articles = (await getCollection('articles'))
+  .filter((a) => a.data.lang === lang)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = [t.allCategory, ...Array.from(new Set(articles.map((a) => a.data.category)))];
+---
+
+<Layout title={t.pageTitle} description={t.pageDesc} lang={lang}>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h1>{t.bannerTitle}</h1>
+      <p class="lead">{t.bannerLead}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {articles.length > 0 ? (
+        <>
+          <div class="filter-bar" role="group" aria-label={t.bannerTitle} data-all-label={t.allCategory}>
+            {categories.map((cat, idx) => (
+              <button
+                type="button"
+                class="filter-btn"
+                data-category={cat}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div class="grid-2" id="articles-grid">
+            {articles.map((article) => (
+              <article class="card card-accent article-item" data-category={article.data.category}>
+                <div class="card-meta">
+                  <span class="badge">{article.data.category}</span>
+                  <time datetime={article.data.pubDate.toISOString()}>
+                    {article.data.pubDate.toLocaleDateString(dateLocale, {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </time>
+                  <span>· {article.data.author}</span>
+                </div>
+
+                <h2>
+                  <a href={localePath(lang, `/articles/${article.id}`)} class="article-link">
+                    {article.data.title}
+                  </a>
+                </h2>
+                <p class="article-desc">{article.data.description}</p>
+
+                {article.data.tags.length > 0 && (
+                  <div class="tag-row">
+                    {article.data.tags.map((tag) => (
+                      <span class="tag">#{tag}</span>
+                    ))}
+                  </div>
+                )}
+
+                <a href={localePath(lang, `/articles/${article.id}`)} class="read-link">{t.readMore}</a>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div class="card" style="text-align: center; padding: 2.5rem;">
+          <p style="margin: 0; color: var(--text-muted);">{t.emptyNote}</p>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const filterBar = document.querySelector<HTMLElement>('.filter-bar');
+  const allLabel = filterBar?.dataset.allLabel || '全部';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('.article-item');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.category || allLabel;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach((item) => {
+        const match = selected === allLabel || item.dataset.category === selected;
+        item.hidden = !match;
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--bg-navy);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    background: var(--bg-navy);
+    color: var(--text-light);
+    border-color: var(--bg-navy);
+  }
+
+  .article-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-item h2 {
+    font-size: 1.32rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .article-link {
+    color: var(--bg-navy);
+    text-decoration: none;
+  }
+
+  .article-link:hover {
+    color: var(--accent-burgundy);
+  }
+
+  .article-desc {
+    color: var(--text-muted);
+    margin: 0 0 1rem;
+    flex: 1;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+
+  .tag {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: var(--bg-parchment);
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+  }
+
+  .read-link {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+</style>

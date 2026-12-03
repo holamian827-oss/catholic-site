@@ -4,7 +4,7 @@ latinName: "Sanctus Franciscus Assisiensis"
 feastDay: "10月4日"
 era: "公元 1181–1226 年"
 patronage: "生态保护、和平与穷人"
-quote: "主啊，请使我成为你和平的工具：在有仇恨的地方，让我播种仁爱。"
+quote: "「主啊，请使我成为你和平的工具：在有仇恨的地方，让我播种仁爱。」"
 summary: "舍弃富商家庭的万贯家财，以神贫、谦卑和喜乐效法基督，创立了方济各会，并写下歌颂受造万物的《太阳歌》。"
 order: 2
 ---

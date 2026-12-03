@@ -140,13 +140,22 @@ import Layout from '../layouts/Layout.astro';
                 </label>
 
                 <label class="field">
-                  <span>发布日期 *</span>
-                  <input type="date" id="art-date" />
+                  <span>语言版本 *</span>
+                  <select id="art-lang">
+                    <option value="zh-cn">简体中文（/）</option>
+                    <option value="zh-tw">繁體中文（/zh-tw）</option>
+                    <option value="en">English（/en）</option>
+                  </select>
                 </label>
 
                 <label class="field">
                   <span>作者</span>
                   <input type="text" id="art-author" value="真光福传编辑部" />
+                </label>
+
+                <label class="field">
+                  <span>发布日期 *</span>
+                  <input type="date" id="art-date" />
                 </label>
 
                 <label class="field span-2">
@@ -190,6 +199,15 @@ import Layout from '../layouts/Layout.astro';
                 <label class="field">
                   <span>生卒年代 *</span>
                   <input type="text" id="saint-era" placeholder="例如：公元 1491–1556 年" />
+                </label>
+
+                <label class="field">
+                  <span>语言版本 *</span>
+                  <select id="saint-lang">
+                    <option value="zh-cn">简体中文（/）</option>
+                    <option value="zh-tw">繁體中文（/zh-tw）</option>
+                    <option value="en">English（/en）</option>
+                  </select>
                 </label>
 
                 <label class="field">
@@ -325,6 +343,7 @@ import Layout from '../layouts/Layout.astro';
   const artTitle = $<HTMLInputElement>('art-title');
   const artSlug = $<HTMLInputElement>('art-slug');
   const artCategory = $<HTMLInputElement>('art-category');
+  const artLang = $<HTMLSelectElement>('art-lang');
   const artDate = $<HTMLInputElement>('art-date');
   const artAuthor = $<HTMLInputElement>('art-author');
   const artTags = $<HTMLInputElement>('art-tags');
@@ -336,6 +355,7 @@ import Layout from '../layouts/Layout.astro';
   const saintSlug = $<HTMLInputElement>('saint-slug');
   const saintFeast = $<HTMLInputElement>('saint-feast');
   const saintEra = $<HTMLInputElement>('saint-era');
+  const saintLang = $<HTMLSelectElement>('saint-lang');
   const saintOrder = $<HTMLInputElement>('saint-order');
   const saintPatronage = $<HTMLInputElement>('saint-patronage');
   const saintQuote = $<HTMLInputElement>('saint-quote');
@@ -517,10 +537,11 @@ import Layout from '../layouts/Layout.astro';
         .map((t) => t.trim())
         .filter(Boolean);
       const featured = artFeatured.checked;
+      const langVal = artLang.value || 'zh-cn';
 
       if (!title || !desc) throw new Error('请填写文章标题和文章简介。');
 
-      const slug = sanitizeSlug(artSlug.value, 'post');
+      const slug = sanitizeSlug(artSlug.value, langVal === 'zh-cn' ? 'post' : `${langVal.replace('zh-', '')}-post`);
       const fm = [
         '---',
         `title: ${JSON.stringify(title)}`,
@@ -530,6 +551,7 @@ import Layout from '../layouts/Layout.astro';
         `author: ${JSON.stringify(author)}`,
         `tags: ${JSON.stringify(tags)}`,
         `featured: ${featured ? 'true' : 'false'}`,
+        `lang: ${JSON.stringify(langVal)}`,
         '---',
         '',
         body,
@@ -546,12 +568,13 @@ import Layout from '../layouts/Layout.astro';
       const quote = saintQuote.value.trim();
       const summary = saintSummary.value.trim();
       const order = Number(saintOrder.value) || 10;
+      const langVal = saintLang.value || 'zh-cn';
 
       if (!name || !latinName || !feastDay || !era || !patronage || !quote || !summary) {
         throw new Error('请完整填写圣人传记的必填字段。');
       }
 
-      const slug = sanitizeSlug(saintSlug.value, 'saint');
+      const slug = sanitizeSlug(saintSlug.value, langVal === 'zh-cn' ? 'saint' : `${langVal.replace('zh-', '')}-saint`);
       const fm = [
         '---',
         `name: ${JSON.stringify(name)}`,
@@ -562,6 +585,7 @@ import Layout from '../layouts/Layout.astro';
         `quote: ${JSON.stringify(quote)}`,
         `summary: ${JSON.stringify(summary)}`,
         `order: ${order}`,
+        `lang: ${JSON.stringify(langVal)}`,
         '---',
         '',
         body,
@@ -644,6 +668,7 @@ import Layout from '../layouts/Layout.astro';
       artSlug.value = '';
       artSlug.disabled = false;
       artCategory.value = '信仰入门';
+      artLang.value = 'zh-cn';
       artDate.value = todayString();
       artAuthor.value = '真光福传编辑部';
       artTags.value = '';
@@ -656,6 +681,7 @@ import Layout from '../layouts/Layout.astro';
       saintSlug.disabled = false;
       saintFeast.value = '';
       saintEra.value = '';
+      saintLang.value = 'zh-cn';
       saintOrder.value = '10';
       saintPatronage.value = '';
       saintQuote.value = '';
@@ -719,6 +745,7 @@ import Layout from '../layouts/Layout.astro';
         artSlug.value = fileSlug;
         artSlug.disabled = true;
         artCategory.value = String(meta.category || '信仰入门');
+        artLang.value = String(meta.lang || 'zh-cn');
         artDate.value = String(meta.pubDate || todayString()).slice(0, 10);
         artAuthor.value = String(meta.author || '真光福传编辑部');
         artTags.value = Array.isArray(meta.tags) ? meta.tags.join(', ') : String(meta.tags || '');
@@ -731,6 +758,7 @@ import Layout from '../layouts/Layout.astro';
         saintSlug.disabled = true;
         saintFeast.value = String(meta.feastDay || '');
         saintEra.value = String(meta.era || '');
+        saintLang.value = String(meta.lang || 'zh-cn');
         saintOrder.value = String(meta.order || '10');
         saintPatronage.value = String(meta.patronage || '');
         saintQuote.value = String(meta.quote || '');

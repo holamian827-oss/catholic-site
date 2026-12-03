@@ -4,7 +4,7 @@ latinName: "Sancta Teresia a Iesu Infante"
 feastDay: "10月1日"
 era: "公元 1873–1897 年"
 patronage: "普世传教区主保"
-quote: "在教会母亲的心中，我将是爱！于是我将成为一切。"
+quote: "「在教会母亲的心中，我将是爱！于是我将成为一切。」"
 summary: "年仅二十四岁即离世的加尔默罗隐修女，以「神婴小道」闻名于世，教导世人在平凡琐碎的日常小事中以极大的爱去爱天主。"
 order: 3
 ---

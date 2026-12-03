@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { DICTIONARY, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = DICTIONARY[lang].contact;
+---
+
+<Layout title={t.pageTitle} description={t.pageDesc} lang={lang}>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h1>{t.bannerTitle}</h1>
+      <p class="lead">{t.bannerLead}</p>
+    </div>
+  </section>
+
+  <!-- RCIA Journey -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.rciaEyebrow}</div>
+        <h2>{t.rciaTitle}</h2>
+        <p>{t.rciaDesc}</p>
+      </div>
+
+      <div class="grid-2">
+        {t.rciaSteps.map((item) => (
+          <article class="card card-accent">
+            <h3>{item.step}</h3>
+            <p style="margin: 0; color: var(--text-muted);">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- First Visit Tips + Contact Cards -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="grid-2">
+        <article class="card card-burgundy">
+          <div class="eyebrow">{t.tipsEyebrow}</div>
+          <h2>{t.tipsTitle}</h2>
+          <ul class="tips-list">
+            {t.tips.map((tip) => (
+              <li>
+                <strong>{tip.label}</strong>{tip.text}
+              </li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="card card-accent">
+          <div class="eyebrow">{t.contactEyebrow}</div>
+          <h2>{t.contactTitle}</h2>
+          <p style="color: var(--text-muted);">{t.contactDesc}</p>
+
+          <div class="contact-list">
+            <div class="contact-item">
+              <strong>{t.emailLabel}</strong>
+              <span><a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a></span>
+            </div>
+            <div class="contact-item">
+              <strong>{t.websiteLabel}</strong>
+              <span><a href="https://173682.xyz">https://173682.xyz</a></span>
+            </div>
+            <div class="contact-item">
+              <strong>{t.parishLabel}</strong>
+              <span>{t.parishHint}</span>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            <strong>{t.orthodoxLabel}</strong>{t.orthodoxText}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .tips-list {
+    padding-left: 1.25rem;
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+  }
+
+  .tips-list li {
+    margin-bottom: 0.7rem;
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin: 1.2rem 0 1.4rem;
+    padding: 1rem 1.15rem;
+    background: var(--bg-parchment);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+  }
+
+  .contact-item strong {
+    color: var(--bg-navy);
+  }
+
+  .notice-box {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--accent-gold);
+    background: var(--bg-cream);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+</style>

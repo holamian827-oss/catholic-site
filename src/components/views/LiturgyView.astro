@@ -1,0 +1,229 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { DICTIONARY, localePath, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = DICTIONARY[lang].liturgy;
+
+const rawSaints = (await getCollection('saints'))
+  .filter((s) => s.data.lang === lang)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const saintsWithContent = await Promise.all(
+  rawSaints.map(async (saint) => {
+    const { Content } = await render(saint);
+    return { saint, Content };
+  })
+);
+---
+
+<Layout title={t.pageTitle} description={t.pageDesc} lang={lang}>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h1>{t.bannerTitle}</h1>
+      <p class="lead">{t.bannerLead}</p>
+    </div>
+  </section>
+
+  <!-- Daily Reading & Lectio Divina -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.dailyEyebrow}</div>
+        <h2>{t.dailyTitle}</h2>
+        <p>{t.dailyDesc}</p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-accent">
+          <h3>{t.lectioTitle}</h3>
+          <ol class="lectio-list">
+            {t.lectioSteps.map((step) => (
+              <li>
+                <strong>{step.label}</strong>：{step.desc}
+              </li>
+            ))}
+          </ol>
+          <a href={localePath(lang, `/articles/${t.lectioArticleSlug}`)} style="font-family: var(--font-sans); font-weight: 600;">
+            {t.lectioLinkText}
+          </a>
+        </article>
+
+        <article class="card card-burgundy">
+          <h3>{t.resourcesTitle}</h3>
+          <p style="color: var(--text-muted); margin-top: 0;">{t.resourcesQuote}</p>
+          <p style="color: var(--text-muted);">{t.resourcesBody}</p>
+          <ul class="resource-links">
+            {t.resourcesLinks.map((link) => (
+              <li>
+                <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liturgical Calendar -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.seasonsEyebrow}</div>
+        <h2>{t.seasonsTitle}</h2>
+        <p>{t.seasonsDesc}</p>
+      </div>
+
+      <div class="grid-3">
+        {t.seasons.map((season) => (
+          <article class="card season-card">
+            <div class="season-swatch">
+              <span class="swatch-dot" style={`background-color: ${season.colorHex};`} aria-hidden="true"></span>
+              <span>{season.colorName}</span>
+            </div>
+            <h3>{season.name}</h3>
+            <p class="season-period">{season.period}</p>
+            <p class="season-desc">{season.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Saints Stories -->
+  <section class="section" id="saints">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.saintsEyebrow}</div>
+        <h2>{t.saintsTitle}</h2>
+        <p>{t.saintsDesc}</p>
+      </div>
+
+      <div class="grid-2">
+        {saintsWithContent.map(({ saint, Content }) => (
+          <article class="card card-accent saint-card">
+            <div class="card-meta">
+              <span class="badge">{t.feastPrefix}{saint.data.feastDay}</span>
+              <span>{saint.data.era}</span>
+            </div>
+            <h3>{saint.data.name}</h3>
+            <div class="saint-latin">{saint.data.latinName}</div>
+            <div class="saint-patron">{t.patronPrefix}{saint.data.patronage}</div>
+            <blockquote class="saint-quote">{saint.data.quote}</blockquote>
+            <div class="saint-body">
+              <Content />
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .lectio-list {
+    padding-left: 1.3rem;
+    margin: 0 0 1.2rem;
+    color: var(--text-muted);
+  }
+
+  .lectio-list li {
+    margin-bottom: 0.55rem;
+  }
+
+  .resource-links {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+  }
+
+  .resource-links a {
+    display: inline-block;
+    padding: 0.55rem 0.9rem;
+    background: var(--bg-parchment);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .resource-links a:hover {
+    border-color: var(--accent-gold);
+  }
+
+  .season-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.7rem;
+  }
+
+  .swatch-dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+  }
+
+  .season-period {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: var(--accent-burgundy);
+    margin: -0.35rem 0 0.75rem;
+    font-weight: 500;
+  }
+
+  .season-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .saint-latin {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--accent-gold);
+    margin: -0.45rem 0 0.35rem;
+  }
+
+  .saint-patron {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: var(--accent-burgundy);
+    margin-bottom: 0.9rem;
+  }
+
+  .saint-quote {
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-parchment);
+    border-left: 3px solid var(--accent-gold);
+    color: var(--bg-navy);
+    font-size: 0.98rem;
+  }
+
+  .saint-body {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .saint-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

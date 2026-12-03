@@ -3,13 +3,19 @@ import { getCollection } from 'astro:content';
 
 const SITE = 'https://173682.xyz';
 
-const STATIC_ROUTES: Array<{ path: string; changefreq: string; priority: string }> = [
-  { path: '/', changefreq: 'weekly', priority: '1.0' },
-  { path: '/faith/', changefreq: 'monthly', priority: '0.9' },
-  { path: '/prayers/', changefreq: 'monthly', priority: '0.9' },
-  { path: '/liturgy/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/articles/', changefreq: 'weekly', priority: '0.9' },
-  { path: '/contact/', changefreq: 'monthly', priority: '0.7' },
+const LANG_PREFIX: Record<'zh-cn' | 'zh-tw' | 'en', string> = {
+  'zh-cn': '',
+  'zh-tw': '/zh-tw',
+  en: '/en',
+};
+
+const STATIC_PATHS: Array<{ suffix: string; changefreq: string; priority: string }> = [
+  { suffix: '/', changefreq: 'weekly', priority: '1.0' },
+  { suffix: '/faith/', changefreq: 'monthly', priority: '0.9' },
+  { suffix: '/prayers/', changefreq: 'monthly', priority: '0.9' },
+  { suffix: '/liturgy/', changefreq: 'weekly', priority: '0.9' },
+  { suffix: '/articles/', changefreq: 'weekly', priority: '0.9' },
+  { suffix: '/contact/', changefreq: 'monthly', priority: '0.7' },
 ];
 
 function escapeXml(str: string): string {
@@ -26,29 +32,42 @@ export const GET: APIRoute = async () => {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
   );
 
-  const latestArticleDate = articles[0]?.data.pubDate.toISOString().slice(0, 10);
+  const latestByLang: Partial<Record<'zh-cn' | 'zh-tw' | 'en', string>> = {};
+  for (const article of articles) {
+    const lang = article.data.lang ?? 'zh-cn';
+    if (!latestByLang[lang]) {
+      latestByLang[lang] = article.data.pubDate.toISOString().slice(0, 10);
+    }
+  }
 
   const urls: string[] = [];
 
-  for (const route of STATIC_ROUTES) {
-    urls.push(
-      [
-        '  <url>',
-        `    <loc>${escapeXml(`${SITE}${route.path}`)}</loc>`,
-        latestArticleDate && (route.path === '/' || route.path === '/articles/')
-          ? `    <lastmod>${latestArticleDate}</lastmod>`
-          : null,
-        `    <changefreq>${route.changefreq}</changefreq>`,
-        `    <priority>${route.priority}</priority>`,
-        '  </url>',
-      ]
-        .filter(Boolean)
-        .join('\n')
-    );
+  for (const lang of ['zh-cn', 'zh-tw', 'en'] as const) {
+    const prefix = LANG_PREFIX[lang];
+    const latestDate = latestByLang[lang];
+    for (const route of STATIC_PATHS) {
+      const fullPath = `${prefix}${route.suffix}`;
+      urls.push(
+        [
+          '  <url>',
+          `    <loc>${escapeXml(`${SITE}${fullPath}`)}</loc>`,
+          latestDate && (route.suffix === '/' || route.suffix === '/articles/')
+            ? `    <lastmod>${latestDate}</lastmod>`
+            : null,
+          `    <changefreq>${route.changefreq}</changefreq>`,
+          `    <priority>${route.priority}</priority>`,
+          '  </url>',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      );
+    }
   }
 
   for (const article of articles) {
-    const loc = `${SITE}/articles/${article.id}/`;
+    const lang = article.data.lang ?? 'zh-cn';
+    const prefix = LANG_PREFIX[lang];
+    const loc = `${SITE}${prefix}/articles/${article.id}/`;
     const lastmod = article.data.pubDate.toISOString().slice(0, 10);
     urls.push(
       [

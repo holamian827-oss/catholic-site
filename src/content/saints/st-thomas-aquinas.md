@@ -4,7 +4,7 @@ latinName: "Sanctus Thomas Aquinas"
 feastDay: "1月28日"
 era: "公元 1225–1274 年"
 patronage: "学者、大学与哲学神学研究"
-quote: "恩宠并不摧毁自然，而是使自然臻于完善。"
+quote: "「恩宠并不摧毁自然，而是使自然臻于完善。」"
 summary: "中世纪最杰出的哲学家与神学家，被尊为「天使圣师」，其巨著《神学大全》精妙地展现了信仰与理性的和谐统一。"
 order: 4
 ---

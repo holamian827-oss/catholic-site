@@ -1,0 +1,364 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { DICTIONARY, LANG_META, localePath, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const dict = DICTIONARY[lang];
+const t = dict.home;
+const dateLocale = LANG_META[lang].dateLocale;
+
+const allArticles = (await getCollection('articles'))
+  .filter((a) => a.data.lang === lang)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const featuredArticles = allArticles.slice(0, 3);
+
+const saints = (await getCollection('saints'))
+  .filter((s) => s.data.lang === lang)
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<Layout title={dict.nav.home} lang={lang}>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">{t.eyebrow}</div>
+        <h1>{t.heroTitleLine1}<br />{t.heroTitleLine2}</h1>
+        <p class="hero-lead">{t.heroLead}</p>
+        <div class="btn-group">
+          <a href={localePath(lang, '/faith')} class="btn btn-gold">{t.ctaPrimary}</a>
+          <a href={localePath(lang, '/prayers')} class="btn btn-outline-light">{t.ctaSecondary}</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label={t.gospelLabel}>
+        <div class="hero-card-label">{t.gospelLabel}</div>
+        <blockquote>{t.gospelQuote}</blockquote>
+        <cite>{t.gospelCite}</cite>
+        <div class="hero-card-footer">
+          <a href={localePath(lang, '/liturgy')}>{t.gospelLink}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3-Pathway Pilgrim Triage (inspired by Word on Fire / Catholic Answers) -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.journeyEyebrow}</div>
+        <h2>{t.journeyTitle}</h2>
+        <p>{t.journeyDesc}</p>
+      </div>
+
+      <div class="grid-3">
+        {t.journeys.map((item) => (
+          <article class="card card-burgundy journey-card">
+            <div class="card-meta">
+              <span class="badge">{item.badge}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="journey-desc">{item.desc}</p>
+            <a href={localePath(lang, item.subPath)} class="pillar-link">{item.cta} →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Pillars -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.pillarsEyebrow}</div>
+        <h2>{t.pillarsTitle}</h2>
+        <p>{t.pillarsDesc}</p>
+      </div>
+
+      <div class="grid-2">
+        {t.pillars.map((item) => (
+          <article class="card card-accent pillar-card">
+            <div class="pillar-icon" aria-hidden="true">{item.icon}</div>
+            <h3>{item.title}</h3>
+            <p>{item.desc}</p>
+            <a href={localePath(lang, item.subPath)} class="pillar-link">{item.cta} →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles -->
+  {featuredArticles.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">{t.articlesEyebrow}</div>
+          <h2>{t.articlesTitle}</h2>
+          <p>{t.articlesDesc}</p>
+        </div>
+
+        <div class="grid-3">
+          {featuredArticles.map((article) => (
+            <article class="card article-card">
+              <div class="card-meta">
+                <span class="badge">{article.data.category}</span>
+                <time datetime={article.data.pubDate.toISOString()}>
+                  {article.data.pubDate.toLocaleDateString(dateLocale, {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </time>
+              </div>
+              <h3>
+                <a href={localePath(lang, `/articles/${article.id}`)} class="article-title-link">
+                  {article.data.title}
+                </a>
+              </h3>
+              <p class="article-desc">{article.data.description}</p>
+              <a href={localePath(lang, `/articles/${article.id}`)} class="read-more">{t.readMore}</a>
+            </article>
+          ))}
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+          <a href={localePath(lang, '/articles')} class="btn btn-outline">{t.allArticlesCta}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Saints Preview -->
+  {saints.length > 0 && (
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">{t.saintsEyebrow}</div>
+          <h2>{t.saintsTitle}</h2>
+          <p>{t.saintsDesc}</p>
+        </div>
+
+        <div class="grid-2">
+          {saints.slice(0, 2).map((saint) => (
+            <article class="card card-burgundy saint-preview">
+              <div class="card-meta">
+                <span class="badge">{t.feastPrefix}{saint.data.feastDay}</span>
+                <span>{saint.data.era}</span>
+              </div>
+              <h3>{saint.data.name}</h3>
+              <p class="saint-latin">{saint.data.latinName}</p>
+              <blockquote class="saint-quote">{saint.data.quote}</blockquote>
+              <p class="saint-summary">{saint.data.summary}</p>
+            </article>
+          ))}
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+          <a href={`${localePath(lang, '/liturgy')}#saints`} class="btn btn-outline">{t.moreSaintsCta}</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Invitation Banner -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <div>
+          <div class="eyebrow" style="color: var(--accent-gold-soft);">{t.inviteEyebrow}</div>
+          <h2>{t.inviteTitle}</h2>
+          <p>{t.inviteDesc}</p>
+        </div>
+        <div class="btn-group">
+          <a href={localePath(lang, '/contact')} class="btn btn-gold">{t.inviteCta}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    background: linear-gradient(150deg, #0d1b30 0%, #162b49 52%, #2b2233 100%);
+    color: var(--text-light);
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    border-bottom: 3px solid var(--accent-gold);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero .eyebrow {
+    color: var(--accent-gold-soft);
+  }
+
+  .hero h1 {
+    color: #fff;
+    margin-bottom: 1.1rem;
+    line-height: 1.3;
+  }
+
+  .hero-lead {
+    color: rgba(246, 241, 231, 0.88);
+    font-size: 1.05rem;
+    margin: 0 0 1.85rem;
+    max-width: 58ch;
+  }
+
+  .hero-card {
+    background: rgba(255, 253, 249, 0.06);
+    border: 1px solid rgba(230, 212, 173, 0.35);
+    border-radius: var(--radius-lg);
+    padding: 1.85rem;
+    backdrop-filter: blur(6px);
+  }
+
+  .hero-card-label {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-gold-soft);
+    margin-bottom: 1rem;
+  }
+
+  .hero-card blockquote {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.9;
+    color: #fffdf9;
+  }
+
+  .hero-card cite {
+    display: block;
+    margin-top: 1rem;
+    font-style: normal;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--accent-gold-soft);
+  }
+
+  .hero-card-footer {
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(230, 212, 173, 0.22);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+  }
+
+  .hero-card-footer a {
+    color: var(--accent-gold-soft);
+    text-decoration: none;
+  }
+
+  .hero-card-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .journey-card,
+  .pillar-card,
+  .article-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .journey-desc,
+  .pillar-card p,
+  .article-desc {
+    color: var(--text-muted);
+    margin: 0 0 1.2rem;
+    flex: 1;
+  }
+
+  .pillar-icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 10px;
+    background: var(--bg-cream);
+    color: var(--accent-burgundy);
+    border: 1px solid var(--border-gold);
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .pillar-link,
+  .read-more {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+    color: var(--accent-burgundy);
+  }
+
+  .article-title-link {
+    text-decoration: none;
+    color: var(--bg-navy);
+  }
+
+  .article-title-link:hover {
+    color: var(--accent-burgundy);
+  }
+
+  .saint-latin {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--accent-gold);
+    margin: -0.45rem 0 0.85rem;
+  }
+
+  .saint-quote {
+    margin: 0 0 0.9rem;
+    padding: 0.85rem 1rem;
+    background: var(--bg-parchment);
+    border-left: 3px solid var(--accent-gold);
+    color: var(--bg-navy);
+    font-size: 0.98rem;
+  }
+
+  .saint-summary {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .cta-banner {
+    background: linear-gradient(135deg, var(--bg-navy-deep), var(--bg-navy));
+    color: var(--text-light);
+    border-radius: var(--radius-lg);
+    padding: clamp(2rem, 4vw, 3rem);
+    border: 1px solid rgba(201, 164, 92, 0.45);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .cta-banner h2 {
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-banner p {
+    color: rgba(246, 241, 231, 0.86);
+    margin: 0;
+    max-width: 58ch;
+  }
+
+  @media (max-width: 860px) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

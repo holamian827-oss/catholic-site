@@ -1,0 +1,91 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { DICTIONARY, type Lang } from '../../i18n/translations';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = DICTIONARY[lang].faith;
+---
+
+<Layout title={t.pageTitle} description={t.pageDesc} lang={lang}>
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h1>{t.bannerTitle}</h1>
+      <p class="lead">{t.bannerLead}</p>
+    </div>
+  </section>
+
+  <!-- Core Beliefs -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.coreEyebrow}</div>
+        <h2>{t.coreTitle}</h2>
+        <p>{t.coreDesc}</p>
+      </div>
+
+      <div class="grid-3">
+        {t.pillars.map((item) => (
+          <article class="card card-accent">
+            <h3>{item.title}</h3>
+            <p style="margin: 0; color: var(--text-muted);">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="ornament-divider" aria-hidden="true">✠</div>
+
+      <div class="scripture-box">
+        <blockquote>{t.scriptureQuote}</blockquote>
+        <cite>{t.scriptureCite}</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seven Sacraments -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">{t.sacramentsEyebrow}</div>
+        <h2>{t.sacramentsTitle}</h2>
+        <p>{t.sacramentsDesc}</p>
+      </div>
+
+      <div class="grid-2">
+        {t.sacraments.map((item) => (
+          <article class="card card-burgundy">
+            <div class="card-meta">
+              <span class="badge">{item.group}</span>
+            </div>
+            <h3>{item.name}</h3>
+            <p style="margin: 0; color: var(--text-muted);">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="container-narrow">
+      <div class="section-head">
+        <div class="eyebrow">{t.faqEyebrow}</div>
+        <h2>{t.faqTitle}</h2>
+        <p>{t.faqDesc}</p>
+      </div>
+
+      {t.faqs.map((item, idx) => (
+        <details class="accordion" open={idx === 0}>
+          <summary>{item.q}</summary>
+          <div class="accordion-body">
+            <p>{item.a}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+</Layout>
