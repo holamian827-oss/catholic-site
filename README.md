@@ -1,74 +1,100 @@
-# 真光福传 · Lux Vera（天主教福传网站）
+# Lux Vera · 真光福传
 
-基于 **Astro 5** 构建的纯静态天主教信仰宣传与灵修网站，托管于 **GitHub Pages**，通过 **Cloudflare DNS** 绑定自定义域名 `173682.xyz`（原个人介绍页保留在 `www.173682.xyz`）。
+[![License: MIT](https://img.shields.io/badge/License-MIT-C5A059.svg)](./LICENSE)
+[![Built with Astro](https://img.shields.io/badge/Built%20with-Astro%205-162B49.svg)](https://astro.build)
+[![Cloudflare Workers](https://img.shields.io/badge/Edge%20CMS-Cloudflare%20Workers-F38020.svg)](https://workers.cloudflare.com)
 
-## 站点栏目
+**Live Site:** https://173682.xyz  
+**Languages:** Simplified Chinese (`/`) · Traditional Chinese (`/zh-tw/`) · English (`/en/`)
 
-- `/` — 首页（主视觉、今日福音默想、四大板块导览、精选文章、圣人预览）
-- `/faith` — 认识信仰（核心信理、七件圣事、常见问答 FAQ）
-- `/prayers` — 常用经文与玫瑰经指南（含阅读字号切换、按今日星期自动高亮玫瑰经奥迹）
-- `/liturgy` — 每日读经、礼仪年历季节色彩与圣人传记
-- `/articles` — Markdown 福传文章专栏（支持分类筛选）
-- `/contact` — 成人慕道班（RCIA）流程、首次进堂小贴士与联系方式
-- `/admin` — **纯静态 GitHub API 内容管理后台**（在线新建/上传/编辑/删除文章与圣人传记、上传插图、实时预览、查看自动部署状态）
+**Lux Vera (真光福传)** is an open-source, strictly **non-profit** multilingual Catholic faith, prayer, liturgy, and spiritual reading resource — built on a reusable, zero-database **Astro 5 + Cloudflare Workers Git-backed CMS** architecture.
 
-## 使用在线管理后台（/admin，任意设备纯密码登录）
+Any parish, study group, or non-profit community can fork this repository to publish a fast, accessible, multilingual static website with a lightweight password-protected web editor — with no traditional servers or databases to maintain.
 
-> 后台入口已从全部公开页面移除，且配置了 `robots.txt` 与 `noindex`，仅可通过手动访问 `https://173682.xyz/admin` 打开。
+---
 
-- **工作原理**：网站本体 100% 托管在 GitHub Pages；后台通过已部署在你的 Cloudflare 账号下的专属 Worker（`catholic-admin-api`，域名 `https://admin-api.173682.xyz`）完成密码校验并代为调用 GitHub API。
-- **任意设备免输 Token**：无论在任何陌生手机还是电脑上打开 `https://173682.xyz/admin`，**只需输入你设定的管理员密码**即可直接写文章、上传 `.md` 和插图，GitHub Token 永远不会暴露在浏览器或代码仓库里。
-- **只需在 Cloudflare 配置 2 个加密密钥（Secrets）**：
-  进入 Cloudflare 控制台 → **Workers & Pages → `catholic-admin-api` → Settings → Variables and Secrets**，新增 2 个类型为 **Secret** 的变量（`SESSION_SECRET` 已自动生成并配置好）：
-  1. `ADMIN_PASSWORD`：你自己设定的管理员登录密码
-  2. `GITHUB_TOKEN`：在 [GitHub Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) 创建的仅限本仓库 `Contents: Read and write`（可选 `Actions: Read-only`）的令牌
-  - 如果你的 GitHub 仓库名不是 `catholic-site`，顺手把同页面的明文变量 `GITHUB_REPO` 改成你的实际仓库名即可。
-- **路径安全白名单**：Worker 服务端严格限定只能操作 `src/content/articles/*.md`、`src/content/saints/*.md` 和 `public/uploads/*`，绝不允许修改网站代码或工作流文件。
+## Key Features
 
-## 本地预览
+- **Multilingual Static Architecture (`zh-Hans`, `zh-Hant`, `en`)**:
+  - Dedicated locale routes (`/`, `/zh-tw/`, `/en/`) with `hreflang`, canonical tags, and automatic multilingual `sitemap.xml` generation (`src/pages/sitemap.xml.ts`).
+  - Content Collections (`src/content/articles/` & `src/content/saints/`) typed with Astro Content Layer & Zod schemas.
+- **Zero-Database Git-Backed CMS (`/admin` + Cloudflare Worker)**:
+  - Password-only web editor (`src/pages/admin.astro`) backed by a minimal Cloudflare Worker proxy (`worker/index.js`).
+  - Never exposes GitHub tokens to the browser: uses HMAC-SHA256 constant-time password verification, 12-hour signed session tokens, per-IP brute-force rate limiting, strict CORS allowlists, and strict repository path allowlists (`src/content/articles/*.md`, `src/content/saints/*.md`, `public/uploads/*`).
+  - Commits Markdown articles and images directly via the GitHub Contents API, automatically triggering GitHub Actions builds.
+- **Edge-First Performance & Accessibility**:
+  - Pure static HTML/CSS/JS output served behind Cloudflare CDN with immutable asset caching, Brotli/HTTP3, semantic HTML, adjustable prayer reading font sizes, and automatic daily Rosary mystery highlighting.
 
-```powershell
-cd C:\Users\ACER\Desktop\catholic-site
+## Site Structure
+
+| Route (zh-CN / zh-TW / EN) | Purpose |
+| --- | --- |
+| `/` · `/zh-tw/` · `/en/` | Home — overview, daily Gospel meditation, featured articles & saints |
+| `/faith` | Core Catholic teachings, Seven Sacraments, honest FAQ |
+| `/prayers` | Common prayers & Rosary meditation guide (auto-highlights today's mysteries) |
+| `/liturgy` | *Lectio Divina*, liturgical calendar colors, and saint biographies |
+| `/articles` | Filterable Markdown articles collection |
+| `/contact` | RCIA introduction, first-time Mass visitor tips, and contact guidance |
+| `/sitemap.xml` | Automatically generated multilingual XML sitemap |
+| `/admin` | `noindex` password-protected CMS powered by the Cloudflare Worker proxy |
+
+## Project Layout
+
+```text
+├── .github/workflows/deploy.yml   # GitHub Actions build & GitHub Pages deployment
+├── public/                        # robots.txt, CNAME, favicon.svg, uploads/
+├── src/
+│   ├── components/views/          # Shared multilingual page views
+│   ├── content/articles/          # Markdown articles (zh-cn / zh-tw / en)
+│   ├── content/saints/            # Saint biographies (zh-cn / zh-tw / en)
+│   ├── i18n/translations.ts       # Multilingual UI dictionary & helpers
+│   ├── layouts/Layout.astro       # Base layout with SEO, hreflang & switcher
+│   ├── pages/                     # Locale routes, sitemap.xml.ts, admin.astro
+│   └── styles/global.css          # Design system & responsive typography
+└── worker/
+    ├── index.js                   # Cloudflare Worker Git-backed CMS auth proxy
+    └── wrangler.jsonc             # Worker configuration with observability enabled
+```
+
+## Quick Start (Self-Hosting / Forking)
+
+### 1. Run Locally
+
+```bash
 npm install
 npm run dev
 ```
 
-浏览器打开终端提示的 `http://localhost:4321` 即可预览。
+Open `http://localhost:4321` in your browser. Build the production static output with:
 
-## 日常更新内容（只需写 Markdown）
-
-- **发布新文章**：在 `src/content/articles/` 目录新建一个 `.md` 文件（参考已有文章的 frontmatter 头部），推送到 GitHub `main` 分支即自动构建上线。
-- **新增圣人传记**：在 `src/content/saints/` 目录新建一个 `.md` 文件，推送后会自动出现在「圣言与圣人」页面。
-
-## 部署到 GitHub Pages + Cloudflare 指向步骤
-
-### 1. 推送到 GitHub 新仓库
-
-在 GitHub（`holamian827-oss`）创建一个新仓库（例如 `catholic-site`，设为 Public），然后在本地项目目录执行：
-
-```powershell
-cd C:\Users\ACER\Desktop\catholic-site
-git init -b main
-git add .
-git commit -m "Initial commit: 真光福传天主教网站"
-git remote add origin https://github.com/holamian827-oss/catholic-site.git
-git push -u origin main
+```bash
+npm run build
 ```
 
-### 2. 开启 GitHub Pages
+### 2. Deploy Static Site (GitHub Pages / Cloudflare Pages)
 
-1. 进入仓库 **Settings → Pages**。
-2. **Build and deployment → Source** 选择 **GitHub Actions**。
-3. 等待 Actions 中的 `Deploy Catholic Site to GitHub Pages` 运行变绿。
-4. 在 **Custom domain** 填入 `173682.xyz` 并保存（项目内 `public/CNAME` 已预先写好 `173682.xyz`）。
+- Push to `main` to trigger `.github/workflows/deploy.yml` (Astro static build → GitHub Pages), or connect the repository directly to Cloudflare Pages (`npm run build`, output directory `dist`).
+- Update `site` in `astro.config.mjs`, `SITE` in `src/pages/sitemap.xml.ts`, and `public/CNAME` to your own domain.
 
-### 3. Cloudflare DNS 指向（可让我直接通过 Cloudflare API 一键完成）
+### 3. Deploy the Optional Cloudflare Worker CMS Proxy
 
-- 保留 `www.173682.xyz` → `d1pkmtzc2o3iqr.cloudfront.net`（继续托管你原来的个人介绍页）。
-- 保留 `_67a778714015327d2cc1e681c59c652c.173682.xyz`（AWS 证书自动续期校验记录，切勿删除）。
-- 将根域名 `173682.xyz` 原来的两条 CloudFront `A` 记录替换为 GitHub Pages 官方四条 `A` 记录（先保持「仅 DNS / 灰云」让 GitHub 签发 TLS 证书）：
-  - `185.199.108.153`
-  - `185.199.109.153`
-  - `185.199.110.153`
-  - `185.199.111.153`
-- 待 GitHub Pages 页面出现绿色对勾并勾选 **Enforce HTTPS** 后，再在 Cloudflare 开启 `173682.xyz` 的小黄云代理（Proxied），并确认 Cloudflare SSL/TLS 模式为 **Full** 或 **Full (Strict)**。
+1. Configure `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH`, and `ALLOWED_ORIGINS` in `worker/wrangler.jsonc`.
+2. Deploy the Worker (`cd worker && npx wrangler deploy`) and bind a custom HTTPS domain (e.g. `admin-api.yourdomain.com`).
+3. Add three encrypted Worker Secrets in Cloudflare:
+   - `ADMIN_PASSWORD`: administrator password for `/admin`
+   - `SESSION_SECRET`: random 256-bit secret for signing session tokens
+   - `GITHUB_TOKEN`: fine-grained GitHub PAT scoped **only** to this repository (`Contents: Read and write`, optional `Actions: Read-only`)
+
+---
+
+## 中文简介
+
+**真光福传 · Lux Vera（https://173682.xyz）** 是一个完全**非营利、开源**的三语（简体中文 / 繁體中文 / English）天主教信仰入门、常用经文、礼仪年历与圣人传记网站，同时提供一套可复用的 **Astro 5 + Cloudflare Workers 无数据库静态内容管理方案**。
+
+- **开源协议**：代码采用 [MIT License](./LICENSE) 开源，欢迎任何堂区、福传小组或非营利社区 Fork 自建与二次开发。
+- **零服务器维护**：静态页面通过 GitHub Actions 自动构建发布，Cloudflare 负责全球边缘缓存与安全防护，`/admin` 后台由轻量级 Cloudflare Worker 加密代理提交 Markdown 内容至 GitHub。
+- **参与贡献**：欢迎通过 Pull Request 或 Issue 补充翻译、校对经文、优化无障碍与前端体验，详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+## License
+
+Released under the [MIT License](./LICENSE). This is a strictly non-profit open-source project.

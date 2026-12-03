@@ -86,6 +86,7 @@ const fullTitle = isHomeTitle
       <script is:inline>
         (function () {
           try {
+            if (/bot|crawl|spider|slurp|mediapartners|inspectiontool/i.test(navigator.userAgent || '')) return;
             var path = window.location.pathname.replace(/\/+$/, '') || '/';
             var autoRoutes = ['/', '/faith', '/prayers', '/liturgy', '/articles', '/contact'];
             if (autoRoutes.indexOf(path) === -1) return;
@@ -260,7 +261,17 @@ const fullTitle = isHomeTitle
 
         <div class="footer-bottom">
           <span>© {new Date().getFullYear()} {dict.footer.copyright}</span>
-          <span>{dict.footer.peace}</span>
+          <span>
+            {dict.footer.peace} ·{' '}
+            <a
+              href="https://github.com/holamian827-oss/catholic-site"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: var(--accent-gold-soft);"
+            >
+              Open Source (MIT)
+            </a>
+          </span>
         </div>
       </div>
     </footer>

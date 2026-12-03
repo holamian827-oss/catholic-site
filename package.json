@@ -2,6 +2,12 @@
   "name": "catholic-site",
   "type": "module",
   "version": "1.0.0",
+  "license": "MIT",
+  "homepage": "https://173682.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/holamian827-oss/catholic-site.git"
+  },
   "private": true,
   "scripts": {
     "dev": "astro dev",
