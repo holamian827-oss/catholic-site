@@ -9,154 +9,49 @@ import Layout from '../layouts/Layout.astro';
 >
   <section class="page-banner admin-banner">
     <div class="container">
-      <div class="eyebrow">ADMINISTRATIO · 受密码保护的管理后台</div>
-      <h1>真光福传 · 管理员后台</h1>
+      <div class="eyebrow">ADMINISTRATIO · 管理员专用</div>
+      <h1>真光福传 · 内容管理后台</h1>
       <p class="lead">
-        此页面未在任何公开导航中露出。你的 GitHub 令牌经由浏览器端 PBKDF2 + AES-GCM-256 加密保管，日常仅凭管理员密码解锁登录。
+        全站托管于 GitHub Pages；管理接口由你的专属 Cloudflare Worker 加密代理，在任意手机或电脑上只需输入管理员密码即可直接发布与修改文章。
       </p>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <!-- 1. Password Unlock View (shown when encrypted vault exists on this device) -->
-      <div id="unlock-view" class="login-wrap" hidden>
+      <!-- 1. Pure Password Login View (works on ANY device without ever entering GitHub token) -->
+      <div id="login-view" class="login-wrap">
         <div class="card card-accent">
-          <div class="eyebrow">密码解锁</div>
+          <div class="eyebrow">身份验证</div>
           <h2>请输入管理员密码</h2>
-          <p class="muted-note" id="unlock-repo-hint">
-            输入密码解锁本地加密凭据并连接 GitHub 仓库。
+          <p class="muted-note">
+            在任何手机或电脑上打开此页面，均无需配置 GitHub Token，输入密码即可登录管理。
           </p>
 
-          <form id="unlock-form" class="form-stack">
+          <div id="setup-status-notice" class="alert alert-info" hidden></div>
+
+          <form id="login-form" class="form-stack">
             <label class="field">
               <span>管理员密码</span>
               <input
                 type="password"
-                id="input-unlock-password"
-                placeholder="请输入你设置的后台密码"
+                id="input-password"
+                placeholder="请输入后台管理密码"
                 autocomplete="current-password"
                 required
               />
             </label>
 
-            <div id="unlock-error" class="alert alert-error" hidden></div>
+            <div id="login-error" class="alert alert-error" hidden></div>
 
             <div class="btn-group">
-              <button type="submit" id="btn-unlock" class="btn btn-primary">解锁进入后台</button>
-              <button type="button" id="btn-switch-setup" class="btn btn-outline">
-                忘记密码 / 重新绑定令牌
-              </button>
+              <button type="submit" id="btn-login" class="btn btn-primary">登录管理后台</button>
             </div>
           </form>
         </div>
       </div>
 
-      <!-- 2. First-time Setup View (creates password-encrypted vault) -->
-      <div id="setup-view" class="login-wrap">
-        <div class="card card-accent">
-          <div class="eyebrow">首次初始化 / 绑定设备</div>
-          <h2>设置后台密码并绑定 GitHub 仓库</h2>
-          <p class="muted-note">
-            首次使用只需绑定一次：系统会用你设置的<strong>管理员密码</strong>对 GitHub Token 进行 AES-GCM-256 高强度加密后存放在本机，不保存任何明文。之后每次打开 <code>/admin</code> 只需输入密码即可进入。
-          </p>
-
-          <form id="setup-form" class="form-stack">
-            <div class="grid-2">
-              <label class="field">
-                <span>GitHub 仓库（用户名/仓库名）</span>
-                <input
-                  type="text"
-                  id="input-repo"
-                  value="holamian827-oss/catholic-site"
-                  placeholder="例如：holamian827-oss/catholic-site"
-                  required
-                />
-              </label>
-
-              <label class="field">
-                <span>分支名称</span>
-                <input type="text" id="input-branch" value="main" placeholder="main" required />
-              </label>
-            </div>
-
-            <label class="field">
-              <span>GitHub Fine-grained Personal Access Token</span>
-              <input
-                type="password"
-                id="input-token"
-                placeholder="github_pat_..."
-                autocomplete="off"
-                required
-              />
-            </label>
-
-            <div class="grid-2">
-              <label class="field">
-                <span>设置管理员登录密码（至少 6 位）</span>
-                <input
-                  type="password"
-                  id="input-new-password"
-                  minlength="6"
-                  placeholder="设置以后登录后台用的密码"
-                  autocomplete="new-password"
-                  required
-                />
-              </label>
-
-              <label class="field">
-                <span>再次确认密码</span>
-                <input
-                  type="password"
-                  id="input-confirm-password"
-                  minlength="6"
-                  placeholder="再次输入密码确认"
-                  autocomplete="new-password"
-                  required
-                />
-              </label>
-            </div>
-
-            <div id="setup-error" class="alert alert-error" hidden></div>
-
-            <div class="btn-group">
-              <button type="submit" id="btn-setup" class="btn btn-primary">加密保存并进入后台</button>
-              <button type="button" id="btn-back-unlock" class="btn btn-outline" hidden>
-                返回密码解锁
-              </button>
-            </div>
-          </form>
-
-          <details class="accordion" style="margin-top: 1.5rem;">
-            <summary>如何 1 分钟生成最小权限 GitHub Token？</summary>
-            <div class="accordion-body">
-              <ol class="guide-steps">
-                <li>
-                  打开 GitHub 的
-                  <a
-                    href="https://github.com/settings/personal-access-tokens/new"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Fine-grained tokens 创建页面 ↗
-                  </a>。
-                </li>
-                <li><strong>Token name</strong> 填写 <code>catholic-site-admin</code>，设置合适的过期时间。</li>
-                <li><strong>Repository access</strong> 选择 <strong>Only select repositories</strong>，仅勾选你的天主教网站仓库。</li>
-                <li>展开 <strong>Repository permissions</strong>：
-                  <ul>
-                    <li><strong>Contents</strong> 设为 <strong>Read and write</strong>（必需，用于上传/修改文章与图片）</li>
-                    <li><strong>Actions</strong> 设为 <strong>Read-only</strong>（可选，用于查看自动部署状态）</li>
-                  </ul>
-                </li>
-                <li>点击底部 <strong>Generate token</strong>，复制生成的 <code>github_pat_...</code> 粘贴到上方并设定你的后台密码即可。</li>
-              </ol>
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- 3. Admin Workspace -->
+      <!-- 2. Admin Workspace -->
       <div id="dashboard-view" hidden>
         <!-- Status Bar -->
         <div class="card status-bar">
@@ -166,8 +61,7 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <div class="status-actions">
             <button type="button" id="btn-refresh-deploy" class="btn btn-outline btn-sm">刷新部署状态</button>
-            <button type="button" id="btn-lock" class="btn btn-outline btn-sm">锁定后台</button>
-            <button type="button" id="btn-clear-vault" class="btn btn-danger btn-sm">清除本机凭据</button>
+            <button type="button" id="btn-logout" class="btn btn-danger btn-sm">锁定退出</button>
           </div>
         </div>
 
@@ -369,38 +263,28 @@ import Layout from '../layouts/Layout.astro';
 <script>
   type CollectionType = 'articles' | 'saints';
 
-  interface SessionConfig {
-    repo: string;
-    branch: string;
+  interface AdminSession {
     token: string;
-  }
-
-  interface EncryptedVault {
-    v: 1;
+    expiresAt: number;
     repo: string;
     branch: string;
-    salt: string;
-    iv: string;
-    ciphertext: string;
-    iterations: number;
   }
 
-  interface GitHubContentItem {
+  interface RepoFileItem {
     name: string;
     path: string;
     sha: string;
-    type: string;
   }
 
-  const VAULT_STORAGE_KEY = 'luxvera_admin_vault_v1';
-  const PBKDF2_ITERATIONS = 300000;
+  const API_BASE = 'https://admin-api.173682.xyz';
+  const SESSION_KEY = 'luxvera_admin_session_v2';
 
   const COLLECTION_DIR: Record<CollectionType, string> = {
     articles: 'src/content/articles',
     saints: 'src/content/saints',
   };
 
-  let session: SessionConfig | null = null;
+  let session: AdminSession | null = null;
   let currentCollection: CollectionType = 'articles';
   let currentPath: string | null = null;
   let currentSha: string | null = null;
@@ -412,36 +296,18 @@ import Layout from '../layouts/Layout.astro';
     return el as T;
   };
 
-  // Views
-  const unlockView = $<HTMLDivElement>('unlock-view');
-  const setupView = $<HTMLDivElement>('setup-view');
+  const loginView = $<HTMLDivElement>('login-view');
   const dashboardView = $<HTMLDivElement>('dashboard-view');
+  const loginForm = $<HTMLFormElement>('login-form');
+  const inputPassword = $<HTMLInputElement>('input-password');
+  const loginError = $<HTMLDivElement>('login-error');
+  const setupStatusNotice = $<HTMLDivElement>('setup-status-notice');
+  const btnLogin = $<HTMLButtonElement>('btn-login');
 
-  // Unlock controls
-  const unlockForm = $<HTMLFormElement>('unlock-form');
-  const unlockRepoHint = $<HTMLParagraphElement>('unlock-repo-hint');
-  const inputUnlockPassword = $<HTMLInputElement>('input-unlock-password');
-  const unlockError = $<HTMLDivElement>('unlock-error');
-  const btnUnlock = $<HTMLButtonElement>('btn-unlock');
-  const btnSwitchSetup = $<HTMLButtonElement>('btn-switch-setup');
-
-  // Setup controls
-  const setupForm = $<HTMLFormElement>('setup-form');
-  const inputRepo = $<HTMLInputElement>('input-repo');
-  const inputBranch = $<HTMLInputElement>('input-branch');
-  const inputToken = $<HTMLInputElement>('input-token');
-  const inputNewPassword = $<HTMLInputElement>('input-new-password');
-  const inputConfirmPassword = $<HTMLInputElement>('input-confirm-password');
-  const setupError = $<HTMLDivElement>('setup-error');
-  const btnSetup = $<HTMLButtonElement>('btn-setup');
-  const btnBackUnlock = $<HTMLButtonElement>('btn-back-unlock');
-
-  // Dashboard controls
   const connectedRepoBadge = $<HTMLSpanElement>('connected-repo-badge');
   const deployStatusEl = $<HTMLSpanElement>('deploy-status');
   const btnRefreshDeploy = $<HTMLButtonElement>('btn-refresh-deploy');
-  const btnLock = $<HTMLButtonElement>('btn-lock');
-  const btnClearVault = $<HTMLButtonElement>('btn-clear-vault');
+  const btnLogout = $<HTMLButtonElement>('btn-logout');
 
   const tabBtns = document.querySelectorAll<HTMLButtonElement>('.tab-btn');
   const btnNewItem = $<HTMLButtonElement>('btn-new-item');
@@ -456,7 +322,6 @@ import Layout from '../layouts/Layout.astro';
   const fieldsArticles = $<HTMLDivElement>('fields-articles');
   const fieldsSaints = $<HTMLDivElement>('fields-saints');
 
-  // Article inputs
   const artTitle = $<HTMLInputElement>('art-title');
   const artSlug = $<HTMLInputElement>('art-slug');
   const artCategory = $<HTMLInputElement>('art-category');
@@ -466,7 +331,6 @@ import Layout from '../layouts/Layout.astro';
   const artDesc = $<HTMLTextAreaElement>('art-desc');
   const artFeatured = $<HTMLInputElement>('art-featured');
 
-  // Saint inputs
   const saintName = $<HTMLInputElement>('saint-name');
   const saintLatin = $<HTMLInputElement>('saint-latin');
   const saintSlug = $<HTMLInputElement>('saint-slug');
@@ -477,7 +341,6 @@ import Layout from '../layouts/Layout.astro';
   const saintQuote = $<HTMLInputElement>('saint-quote');
   const saintSummary = $<HTMLTextAreaElement>('saint-summary');
 
-  // Editor & uploads
   const mdBody = $<HTMLTextAreaElement>('md-body');
   const mdPreview = $<HTMLDivElement>('md-preview');
   const mdWorkspace = $<HTMLDivElement>('md-workspace');
@@ -488,8 +351,8 @@ import Layout from '../layouts/Layout.astro';
   const btnSave = $<HTMLButtonElement>('btn-save');
   const btnDelete = $<HTMLButtonElement>('btn-delete');
 
-  // Base64 helpers
-  function bytesToBase64(bytes: Uint8Array): string {
+  function utf8ToBase64(str: string): string {
+    const bytes = new TextEncoder().encode(str);
     let binary = '';
     for (let i = 0; i < bytes.length; i += 0x8000) {
       binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -497,112 +360,12 @@ import Layout from '../layouts/Layout.astro';
     return btoa(binary);
   }
 
-  function base64ToBytes(b64: string): Uint8Array {
+  function base64ToUtf8(b64: string): string {
     const clean = b64.replace(/\s/g, '');
     const binary = atob(clean);
     const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return bytes;
-  }
-
-  function utf8ToBase64(str: string): string {
-    return bytesToBase64(new TextEncoder().encode(str));
-  }
-
-  function base64ToUtf8(b64: string): string {
-    return new TextDecoder('utf-8').decode(base64ToBytes(b64));
-  }
-
-  // Web Crypto API: PBKDF2 + AES-GCM-256 vault
-  async function deriveAesKey(password: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-    const keyMaterial = await crypto.subtle.importKey(
-      'raw',
-      new TextEncoder().encode(password),
-      'PBKDF2',
-      false,
-      ['deriveKey']
-    );
-    return crypto.subtle.deriveKey(
-      {
-        name: 'PBKDF2',
-        salt: salt as BufferSource,
-        iterations,
-        hash: 'SHA-256',
-      },
-      keyMaterial,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
-  }
-
-  async function encryptVault(cfg: SessionConfig, password: string): Promise<EncryptedVault> {
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveAesKey(password, salt, PBKDF2_ITERATIONS);
-    const encryptedBuf = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      key,
-      new TextEncoder().encode(cfg.token)
-    );
-    return {
-      v: 1,
-      repo: cfg.repo,
-      branch: cfg.branch,
-      salt: bytesToBase64(salt),
-      iv: bytesToBase64(iv),
-      ciphertext: bytesToBase64(new Uint8Array(encryptedBuf)),
-      iterations: PBKDF2_ITERATIONS,
-    };
-  }
-
-  async function decryptVault(vault: EncryptedVault, password: string): Promise<SessionConfig> {
-    const salt = base64ToBytes(vault.salt);
-    const iv = base64ToBytes(vault.iv);
-    const ciphertext = base64ToBytes(vault.ciphertext);
-    const key = await deriveAesKey(password, salt, vault.iterations || PBKDF2_ITERATIONS);
-    const plainBuf = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: iv as BufferSource },
-      key,
-      ciphertext as BufferSource
-    );
-    const token = new TextDecoder('utf-8').decode(plainBuf);
-    return { repo: vault.repo, branch: vault.branch, token };
-  }
-
-  function loadStoredVault(): EncryptedVault | null {
-    const raw = localStorage.getItem(VAULT_STORAGE_KEY);
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw) as EncryptedVault;
-      if (parsed && parsed.v === 1 && parsed.ciphertext && parsed.salt && parsed.iv) {
-        return parsed;
-      }
-    } catch {
-      // ignore corrupted entry
-    }
-    return null;
-  }
-
-  function showView(view: 'unlock' | 'setup' | 'dashboard') {
-    unlockView.hidden = view !== 'unlock';
-    setupView.hidden = view !== 'setup';
-    dashboardView.hidden = view !== 'dashboard';
-    if (view === 'unlock') {
-      const vault = loadStoredVault();
-      if (vault) {
-        unlockRepoHint.textContent = `已绑定仓库：${vault.repo}（${vault.branch}）。输入管理员密码即可解锁进入后台。`;
-      }
-      inputUnlockPassword.value = '';
-      unlockError.hidden = true;
-      setTimeout(() => inputUnlockPassword.focus(), 50);
-    } else if (view === 'setup') {
-      const vault = loadStoredVault();
-      btnBackUnlock.hidden = !vault;
-      setupError.hidden = true;
-    }
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
   }
 
   function todayString(): string {
@@ -648,24 +411,48 @@ import Layout from '../layouts/Layout.astro';
     globalNotice.hidden = true;
   }
 
-  async function ghRequest(path: string, init: RequestInit = {}, overrideSession?: SessionConfig) {
-    const active = overrideSession || session;
-    if (!active) throw new Error('尚未登录');
-    const res = await fetch(`https://api.github.com${path}`, {
+  function logoutToLogin(reason?: string) {
+    session = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    dashboardView.hidden = true;
+    loginView.hidden = false;
+    inputPassword.value = '';
+    hideNotice();
+    if (reason) {
+      loginError.textContent = reason;
+      loginError.hidden = false;
+    } else {
+      loginError.hidden = true;
+    }
+    setTimeout(() => inputPassword.focus(), 50);
+  }
+
+  async function apiRequest(path: string, init: RequestInit = {}) {
+    const headers: Record<string, string> = {
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    };
+    if (session?.token) {
+      headers.Authorization = `Bearer ${session.token}`;
+    }
+
+    const res = await fetch(`${API_BASE}${path}`, {
       ...init,
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${active.token}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-        ...(init.headers || {}),
-      },
+      headers: { ...headers, ...(init.headers as Record<string, string> | undefined) },
     });
     const text = await res.text();
-    const data = text ? JSON.parse(text) : null;
+    let data: any = null;
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = { error: text };
+    }
+
+    if (res.status === 401 && path !== '/login') {
+      logoutToLogin(data?.error || '登录会话已过期，请重新输入管理员密码。');
+      throw new Error(data?.error || '会话已过期');
+    }
     if (!res.ok) {
-      const msg = data?.message || `HTTP ${res.status}`;
-      throw new Error(msg);
+      throw new Error(data?.error || `HTTP ${res.status}`);
     }
     return data;
   }
@@ -676,8 +463,7 @@ import Layout from '../layouts/Layout.astro';
     if (!match) return { meta: {}, body: normalized.trim() };
 
     const meta: Record<string, string | string[] | boolean> = {};
-    const lines = match[1].split('\n');
-    for (const line of lines) {
+    for (const line of match[1].split('\n')) {
       const idx = line.indexOf(':');
       if (idx <= 0) continue;
       const key = line.slice(0, idx).trim();
@@ -732,9 +518,7 @@ import Layout from '../layouts/Layout.astro';
         .filter(Boolean);
       const featured = artFeatured.checked;
 
-      if (!title || !desc) {
-        throw new Error('请填写文章标题和文章简介。');
-      }
+      if (!title || !desc) throw new Error('请填写文章标题和文章简介。');
 
       const slug = sanitizeSlug(artSlug.value, 'post');
       const fm = [
@@ -752,11 +536,7 @@ import Layout from '../layouts/Layout.astro';
         '',
       ].join('\n');
 
-      return {
-        slug,
-        content: fm,
-        defaultCommit: `${currentSha ? '更新' : '发布'}文章：${title}`,
-      };
+      return { slug, content: fm, defaultCommit: `${currentSha ? '更新' : '发布'}文章：${title}` };
     } else {
       const name = saintName.value.trim();
       const latinName = saintLatin.value.trim();
@@ -788,11 +568,7 @@ import Layout from '../layouts/Layout.astro';
         '',
       ].join('\n');
 
-      return {
-        slug,
-        content: fm,
-        defaultCommit: `${currentSha ? '更新' : '新增'}圣人传记：${name}`,
-      };
+      return { slug, content: fm, defaultCommit: `${currentSha ? '更新' : '新增'}圣人传记：${name}` };
     }
   }
 
@@ -821,53 +597,24 @@ import Layout from '../layouts/Layout.astro';
     let inOl = false;
 
     const closeLists = () => {
-      if (inUl) {
-        html.push('</ul>');
-        inUl = false;
-      }
-      if (inOl) {
-        html.push('</ol>');
-        inOl = false;
-      }
+      if (inUl) { html.push('</ul>'); inUl = false; }
+      if (inOl) { html.push('</ol>'); inOl = false; }
     };
 
     for (const rawLine of lines) {
       const line = rawLine.trim();
-      if (!line) {
-        closeLists();
-        continue;
-      }
-      if (line.startsWith('### ')) {
-        closeLists();
-        html.push(`<h3>${renderInline(escapeHtml(line.slice(4)))}</h3>`);
-      } else if (line.startsWith('## ')) {
-        closeLists();
-        html.push(`<h2>${renderInline(escapeHtml(line.slice(3)))}</h2>`);
-      } else if (line.startsWith('# ')) {
-        closeLists();
-        html.push(`<h2>${renderInline(escapeHtml(line.slice(2)))}</h2>`);
-      } else if (line.startsWith('> ')) {
-        closeLists();
-        html.push(`<blockquote>${renderInline(escapeHtml(line.slice(2)))}</blockquote>`);
-      } else if (/^[-*] /.test(line)) {
-        if (inOl) {
-          html.push('</ol>');
-          inOl = false;
-        }
-        if (!inUl) {
-          html.push('<ul>');
-          inUl = true;
-        }
+      if (!line) { closeLists(); continue; }
+      if (line.startsWith('### ')) { closeLists(); html.push(`<h3>${renderInline(escapeHtml(line.slice(4)))}</h3>`); }
+      else if (line.startsWith('## ')) { closeLists(); html.push(`<h2>${renderInline(escapeHtml(line.slice(3)))}</h2>`); }
+      else if (line.startsWith('# ')) { closeLists(); html.push(`<h2>${renderInline(escapeHtml(line.slice(2)))}</h2>`); }
+      else if (line.startsWith('> ')) { closeLists(); html.push(`<blockquote>${renderInline(escapeHtml(line.slice(2)))}</blockquote>`); }
+      else if (/^[-*] /.test(line)) {
+        if (inOl) { html.push('</ol>'); inOl = false; }
+        if (!inUl) { html.push('<ul>'); inUl = true; }
         html.push(`<li>${renderInline(escapeHtml(line.slice(2)))}</li>`);
       } else if (/^\d+\. /.test(line)) {
-        if (inUl) {
-          html.push('</ul>');
-          inUl = false;
-        }
-        if (!inOl) {
-          html.push('<ol>');
-          inOl = true;
-        }
+        if (inUl) { html.push('</ul>'); inUl = false; }
+        if (!inOl) { html.push('<ol>'); inOl = true; }
         html.push(`<li>${renderInline(escapeHtml(line.replace(/^\d+\. /, '')))}</li>`);
       } else {
         closeLists();
@@ -921,26 +668,21 @@ import Layout from '../layouts/Layout.astro';
 
   async function loadFileList() {
     if (!session) return;
-    const dir = COLLECTION_DIR[currentCollection];
     sidebarTitle.textContent = currentCollection === 'articles' ? '仓库中的文章' : '仓库中的圣人传记';
-    fileListEl.innerHTML = '<p class="muted-note">正在读取 GitHub 仓库列表...</p>';
+    fileListEl.innerHTML = '<p class="muted-note">正在读取仓库内容...</p>';
 
     try {
-      const items = (await ghRequest(
-        `/repos/${session.repo}/contents/${dir}?ref=${encodeURIComponent(session.branch)}`
-      )) as GitHubContentItem[];
-
-      const mdFiles = items
-        .filter((i) => i.type === 'file' && i.name.endsWith('.md'))
-        .sort((a, b) => a.name.localeCompare(b.name));
+      const data = await apiRequest(`/list?collection=${currentCollection}`);
+      const files = (data.files || []) as RepoFileItem[];
+      files.sort((a, b) => a.name.localeCompare(b.name));
 
       fileListEl.innerHTML = '';
-      if (mdFiles.length === 0) {
-        fileListEl.innerHTML = '<p class="muted-note">该目录下还没有内容，点击「+ 新建内容」开始吧。</p>';
+      if (files.length === 0) {
+        fileListEl.innerHTML = '<p class="muted-note">暂无内容，点击「+ 新建内容」开始吧。</p>';
         return;
       }
 
-      for (const file of mdFiles) {
+      for (const file of files) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'file-item';
@@ -959,9 +701,7 @@ import Layout from '../layouts/Layout.astro';
     if (!session) return;
     hideNotice();
     try {
-      const data = await ghRequest(
-        `/repos/${session.repo}/contents/${path}?ref=${encodeURIComponent(session.branch)}`
-      );
+      const data = await apiRequest(`/file?path=${encodeURIComponent(path)}`);
       const rawContent = base64ToUtf8(data.content || '');
       const { meta, body } = parseFrontmatter(rawContent);
 
@@ -974,7 +714,6 @@ import Layout from '../layouts/Layout.astro';
       mdBody.value = body;
 
       const fileSlug = data.name.replace(/\.md$/i, '');
-
       if (currentCollection === 'articles') {
         artTitle.value = String(meta.title || '');
         artSlug.value = fileSlug;
@@ -1011,10 +750,10 @@ import Layout from '../layouts/Layout.astro';
     if (!session) return;
     deployStatusEl.textContent = '部署状态：查询中...';
     try {
-      const data = await ghRequest(`/repos/${session.repo}/actions/runs?per_page=1`);
-      const run = data?.workflow_runs?.[0];
+      const data = await apiRequest('/deploy-status');
+      const run = data?.run;
       if (!run) {
-        deployStatusEl.textContent = '部署状态：暂无 Actions 运行记录';
+        deployStatusEl.textContent = data?.note || '部署状态：暂无构建记录';
         return;
       }
       const statusMap: Record<string, string> = {
@@ -1026,7 +765,7 @@ import Layout from '../layouts/Layout.astro';
       const timeStr = new Date(run.updated_at).toLocaleTimeString('zh-CN', { hour12: false });
       deployStatusEl.textContent = `最近部署：${label}（${timeStr}）`;
     } catch {
-      deployStatusEl.textContent = '部署状态：未授予 Actions 只读权限（不影响发布）';
+      deployStatusEl.textContent = '部署状态：暂时无法获取';
     }
   }
 
@@ -1040,111 +779,62 @@ import Layout from '../layouts/Layout.astro';
     loadFileList();
   }
 
-  async function verifyAndEnter(cfg: SessionConfig) {
-    const repoInfo = await ghRequest(`/repos/${cfg.repo}`, {}, cfg);
-    if (repoInfo.permissions && repoInfo.permissions.push === false) {
-      throw new Error('该 Token 没有此仓库的写入权限，请确保 Contents 权限已设为 Read and write。');
-    }
-    session = cfg;
-    connectedRepoBadge.textContent = `${cfg.repo} (${cfg.branch})`;
-    showView('dashboard');
+  function openDashboard(sess: AdminSession) {
+    session = sess;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    connectedRepoBadge.textContent = `${sess.repo} (${sess.branch})`;
+    loginView.hidden = true;
+    dashboardView.hidden = false;
     switchCollection('articles');
     refreshDeployStatus();
   }
 
-  // Unlock with password only
-  unlockForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    unlockError.hidden = true;
-    const vault = loadStoredVault();
-    if (!vault) {
-      showView('setup');
-      return;
-    }
-
-    btnUnlock.disabled = true;
-    btnUnlock.textContent = '正在验证密码...';
+  // Check backend health on page load
+  async function checkBackendHealth() {
     try {
-      const cfg = await decryptVault(vault, inputUnlockPassword.value);
-      await verifyAndEnter(cfg);
-      inputUnlockPassword.value = '';
-    } catch (err) {
-      const msg = err instanceof Error && err.name === 'OperationError'
-        ? '管理员密码错误，请重试。'
-        : `解锁或连接失败：${err instanceof Error ? err.message : String(err)}`;
-      unlockError.textContent = msg;
-      unlockError.hidden = false;
-    } finally {
-      btnUnlock.disabled = false;
-      btnUnlock.textContent = '解锁进入后台';
+      const data = await apiRequest('/health');
+      const missing: string[] = [];
+      if (!data?.configured?.password) missing.push('ADMIN_PASSWORD（后台登录密码）');
+      if (!data?.configured?.githubToken) missing.push('GITHUB_TOKEN（GitHub 仓库令牌）');
+      if (missing.length > 0) {
+        setupStatusNotice.textContent = `提示：Cloudflare Worker (catholic-admin-api) 尚缺少加密环境变量：${missing.join('、')}。配置完成后即可凭密码在任意设备登录。`;
+        setupStatusNotice.hidden = false;
+      }
+    } catch {
+      setupStatusNotice.textContent = '提示：管理接口（admin-api.173682.xyz）正在初始化或网络不可达，请稍候刷新重试。';
+      setupStatusNotice.hidden = false;
     }
-  });
+  }
 
-  // First-time setup: validate GitHub token, encrypt with password, store vault
-  setupForm.addEventListener('submit', async (e) => {
+  // Login submit
+  loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    setupError.hidden = true;
+    loginError.hidden = true;
+    btnLogin.disabled = true;
+    btnLogin.textContent = '正在验证密码...';
 
-    const repo = inputRepo.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
-    const branch = inputBranch.value.trim() || 'main';
-    const token = inputToken.value.trim();
-    const pwd = inputNewPassword.value;
-    const pwd2 = inputConfirmPassword.value;
-
-    if (pwd.length < 6) {
-      setupError.textContent = '管理员密码至少需要 6 位字符。';
-      setupError.hidden = false;
-      return;
-    }
-    if (pwd !== pwd2) {
-      setupError.textContent = '两次输入的密码不一致，请重新确认。';
-      setupError.hidden = false;
-      return;
-    }
-
-    btnSetup.disabled = true;
-    btnSetup.textContent = '正在验证并加密保存...';
     try {
-      const cfg: SessionConfig = { repo, branch, token };
-      await verifyAndEnter(cfg);
-      const vault = await encryptVault(cfg, pwd);
-      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
-      inputToken.value = '';
-      inputNewPassword.value = '';
-      inputConfirmPassword.value = '';
-      showNotice('success', '已使用你的管理员密码完成加密绑定！以后访问 /admin 只需输入密码即可解锁。');
+      const data = await apiRequest('/login', {
+        method: 'POST',
+        body: JSON.stringify({ password: inputPassword.value }),
+      });
+      inputPassword.value = '';
+      openDashboard({
+        token: data.token,
+        expiresAt: data.expiresAt,
+        repo: data.repo,
+        branch: data.branch,
+      });
     } catch (err) {
-      session = null;
-      const msg = err instanceof Error ? err.message : String(err);
-      setupError.textContent = `验证失败：${msg}。请检查仓库名、分支名及 Token 权限。`;
-      setupError.hidden = false;
+      loginError.textContent = err instanceof Error ? err.message : '登录失败';
+      loginError.hidden = false;
     } finally {
-      btnSetup.disabled = false;
-      btnSetup.textContent = '加密保存并进入后台';
+      btnLogin.disabled = false;
+      btnLogin.textContent = '登录管理后台';
     }
   });
 
-  btnSwitchSetup.addEventListener('click', () => showView('setup'));
-  btnBackUnlock.addEventListener('click', () => showView('unlock'));
-
-  // Lock dashboard (clears decrypted token from memory, keeps encrypted vault)
-  btnLock.addEventListener('click', () => {
-    session = null;
-    hideNotice();
-    showView('unlock');
-  });
-
-  // Completely wipe encrypted vault from this browser
-  btnClearVault.addEventListener('click', () => {
-    if (!window.confirm('确定要清除本机保存的加密凭据吗？清除后下次需要重新输入 GitHub Token 和密码。')) {
-      return;
-    }
-    session = null;
-    localStorage.removeItem(VAULT_STORAGE_KEY);
-    hideNotice();
-    showView('setup');
-  });
-
+  btnLogout.addEventListener('click', () => logoutToLogin());
   btnRefreshDeploy.addEventListener('click', () => refreshDeployStatus());
   btnReloadList.addEventListener('click', () => loadFileList());
   btnNewItem.addEventListener('click', () => {
@@ -1171,22 +861,18 @@ import Layout from '../layouts/Layout.astro';
       const targetPath = currentPath || `${COLLECTION_DIR[currentCollection]}/${slug}.md`;
       const message = inputCommitMsg.value.trim() || defaultCommit;
 
-      const body: Record<string, string> = {
-        message,
-        content: utf8ToBase64(content),
-        branch: session.branch,
-      };
-      if (currentSha) {
-        body.sha = currentSha;
-      }
-
-      const res = await ghRequest(`/repos/${session.repo}/contents/${targetPath}`, {
+      const res = await apiRequest('/file', {
         method: 'PUT',
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          path: targetPath,
+          contentBase64: utf8ToBase64(content),
+          message,
+          ...(currentSha ? { sha: currentSha } : {}),
+        }),
       });
 
-      currentPath = res.content.path;
-      currentSha = res.content.sha;
+      currentPath = res.path;
+      currentSha = res.sha;
       editorModeBadge.textContent = '编辑模式';
       editorPathLabel.textContent = currentPath || '';
       btnDelete.hidden = false;
@@ -1201,15 +887,14 @@ import Layout from '../layouts/Layout.astro';
 
       showNotice(
         'success',
-        '提交成功！GitHub Actions 正在自动重新构建网站，约 1 分钟后将在 173682.xyz 生效。',
-        res.commit?.html_url,
+        '发布成功！GitHub Actions 正在自动重新构建网站，约 1 分钟后将在 173682.xyz 生效。',
+        res.commitUrl,
         '查看 GitHub Commit ↗'
       );
       await loadFileList();
       setTimeout(() => refreshDeployStatus(), 2500);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showNotice('error', `发布失败：${msg}`);
+      showNotice('error', `发布失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       btnSave.disabled = false;
       btnSave.textContent = '发布 / 保存到 GitHub';
@@ -1218,17 +903,16 @@ import Layout from '../layouts/Layout.astro';
 
   btnDelete.addEventListener('click', async () => {
     if (!session || !currentPath || !currentSha) return;
-    const confirmed = window.confirm(`确定要从 GitHub 仓库永久删除「${currentPath}」吗？此操作会立即触发重新部署。`);
-    if (!confirmed) return;
+    if (!window.confirm(`确定要永久删除「${currentPath}」吗？此操作会立即触发重新部署。`)) return;
 
     btnDelete.disabled = true;
     try {
-      await ghRequest(`/repos/${session.repo}/contents/${currentPath}`, {
+      await apiRequest('/file', {
         method: 'DELETE',
         body: JSON.stringify({
-          message: `删除内容：${currentPath}`,
+          path: currentPath,
           sha: currentSha,
-          branch: session.branch,
+          message: `删除内容：${currentPath}`,
         }),
       });
       showNotice('info', `已删除 ${currentPath}，网站将在约 1 分钟内自动更新。`);
@@ -1236,8 +920,7 @@ import Layout from '../layouts/Layout.astro';
       await loadFileList();
       setTimeout(() => refreshDeployStatus(), 2500);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showNotice('error', `删除失败：${msg}`);
+      showNotice('error', `删除失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       btnDelete.disabled = false;
     }
@@ -1276,10 +959,9 @@ import Layout from '../layouts/Layout.astro';
         if (meta.summary) saintSummary.value = String(meta.summary);
       }
       updatePreview();
-      showNotice('info', `已导入本地文件「${file.name}」，确认信息后点击「发布 / 保存到 GitHub」即可上线。`);
+      showNotice('info', `已导入本地文件「${file.name}」，确认后点击「发布 / 保存到 GitHub」即可上线。`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showNotice('error', `导入文件失败：${msg}`);
+      showNotice('error', `导入文件失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       inputMdUpload.value = '';
     }
@@ -1294,7 +976,7 @@ import Layout from '../layouts/Layout.astro';
       return;
     }
 
-    showNotice('info', `正在上传图片「${file.name}」到 GitHub...`);
+    showNotice('info', `正在上传图片「${file.name}」...`);
     try {
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -1307,28 +989,22 @@ import Layout from '../layouts/Layout.astro';
 
       const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
       const cleanName = sanitizeSlug(file.name.replace(/\.[^.]+$/, ''), 'img');
-      const fileName = `${Date.now()}-${cleanName}.${ext}`;
-      const repoPath = `public/uploads/${fileName}`;
+      const filename = `${Date.now()}-${cleanName}.${ext}`;
 
-      await ghRequest(`/repos/${session.repo}/contents/${repoPath}`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          message: `上传文章插图：${fileName}`,
-          content: base64,
-          branch: session.branch,
-        }),
+      const res = await apiRequest('/upload-image', {
+        method: 'POST',
+        body: JSON.stringify({ filename, contentBase64: base64 }),
       });
 
-      const mdImage = `\n![图片说明](/uploads/${fileName})\n`;
+      const mdImage = `\n![图片说明](${res.url})\n`;
       const start = mdBody.selectionStart ?? mdBody.value.length;
       const end = mdBody.selectionEnd ?? mdBody.value.length;
       mdBody.value = mdBody.value.slice(0, start) + mdImage + mdBody.value.slice(end);
       mdBody.focus();
       updatePreview();
-      showNotice('success', `图片已上传至 /uploads/${fileName} 并自动插入正文！`);
+      showNotice('success', `图片已上传至 ${res.url} 并自动插入正文！`);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showNotice('error', `上传图片失败：${msg}`);
+      showNotice('error', `上传图片失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
       inputImgUpload.value = '';
     }
@@ -1363,14 +1039,23 @@ import Layout from '../layouts/Layout.astro';
 
   mdBody.addEventListener('input', () => updatePreview());
 
-  // Initialize view based on whether encrypted vault exists on this device
-  const existingVault = loadStoredVault();
-  if (existingVault) {
-    inputRepo.value = existingVault.repo;
-    inputBranch.value = existingVault.branch;
-    showView('unlock');
+  // Restore active browser-tab session or show clean password login
+  const saved = sessionStorage.getItem(SESSION_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved) as AdminSession;
+      if (parsed?.token && parsed.expiresAt > Date.now()) {
+        openDashboard(parsed);
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+        checkBackendHealth();
+      }
+    } catch {
+      sessionStorage.removeItem(SESSION_KEY);
+      checkBackendHealth();
+    }
   } else {
-    showView('setup');
+    checkBackendHealth();
   }
 </script>
 
@@ -1380,7 +1065,7 @@ import Layout from '../layouts/Layout.astro';
   }
 
   .login-wrap {
-    max-width: 720px;
+    max-width: 560px;
     margin-inline: auto;
   }
 
@@ -1440,25 +1125,6 @@ import Layout from '../layouts/Layout.astro';
     font-size: 0.88rem;
     color: var(--text-muted);
     cursor: pointer;
-  }
-
-  .guide-steps {
-    padding-left: 1.25rem;
-    margin: 0.8rem 0 0;
-    color: var(--text-muted);
-    font-family: var(--font-sans);
-    font-size: 0.9rem;
-  }
-
-  .guide-steps li {
-    margin-bottom: 0.5rem;
-  }
-
-  .guide-steps code {
-    background: var(--bg-cream);
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
-    color: var(--accent-burgundy);
   }
 
   .status-bar {

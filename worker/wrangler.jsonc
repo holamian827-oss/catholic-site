@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "catholic-admin-api",
+  "main": "index.js",
+  "compatibility_date": "2026-12-03",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "GITHUB_OWNER": "holamian827-oss",
+    "GITHUB_REPO": "catholic-site",
+    "GITHUB_BRANCH": "main",
+    "ALLOWED_ORIGINS": "https://173682.xyz,http://localhost:4321"
+  }
+}

@@ -12,17 +12,18 @@
 - `/contact` — 成人慕道班（RCIA）流程、首次进堂小贴士与联系方式
 - `/admin` — **纯静态 GitHub API 内容管理后台**（在线新建/上传/编辑/删除文章与圣人传记、上传插图、实时预览、查看自动部署状态）
 
-## 使用在线管理后台（/admin，100% 托管在 GitHub）
+## 使用在线管理后台（/admin，任意设备纯密码登录）
 
 > 后台入口已从全部公开页面移除，且配置了 `robots.txt` 与 `noindex`，仅可通过手动访问 `https://173682.xyz/admin` 打开。
 
-1. 首次在你的设备上打开 `https://173682.xyz/admin`，输入 GitHub 仓库、最小权限 Token，并**设置一个管理员密码**（浏览器会使用 PBKDF2 + AES-GCM-256 加密保存，不存任何明文）。
-2. 以后每次打开 `/admin`，页面只显示密码框，**输入你设置的密码**即可解锁进入后台，随时可点「锁定后台」。
-3. 创建最小权限 Token 步骤：
-   - 打开 GitHub 的 [Fine-grained tokens 创建页面](https://github.com/settings/personal-access-tokens/new)。
-   - **Repository access** 选择 **Only select repositories**，仅勾选本仓库（例如 `catholic-site`）。
-   - **Repository permissions** 中将 **Contents** 设为 **Read and write**（必需），**Actions** 设为 **Read-only**（可选，用于查看部署进度）。
-4. 发布/修改/删除后，GitHub Actions 会自动重新构建，约 1 分钟后在 `https://173682.xyz` 生效。
+- **工作原理**：网站本体 100% 托管在 GitHub Pages；后台通过已部署在你的 Cloudflare 账号下的专属 Worker（`catholic-admin-api`，域名 `https://admin-api.173682.xyz`）完成密码校验并代为调用 GitHub API。
+- **任意设备免输 Token**：无论在任何陌生手机还是电脑上打开 `https://173682.xyz/admin`，**只需输入你设定的管理员密码**即可直接写文章、上传 `.md` 和插图，GitHub Token 永远不会暴露在浏览器或代码仓库里。
+- **只需在 Cloudflare 配置 2 个加密密钥（Secrets）**：
+  进入 Cloudflare 控制台 → **Workers & Pages → `catholic-admin-api` → Settings → Variables and Secrets**，新增 2 个类型为 **Secret** 的变量（`SESSION_SECRET` 已自动生成并配置好）：
+  1. `ADMIN_PASSWORD`：你自己设定的管理员登录密码
+  2. `GITHUB_TOKEN`：在 [GitHub Fine-grained tokens](https://github.com/settings/personal-access-tokens/new) 创建的仅限本仓库 `Contents: Read and write`（可选 `Actions: Read-only`）的令牌
+  - 如果你的 GitHub 仓库名不是 `catholic-site`，顺手把同页面的明文变量 `GITHUB_REPO` 改成你的实际仓库名即可。
+- **路径安全白名单**：Worker 服务端严格限定只能操作 `src/content/articles/*.md`、`src/content/saints/*.md` 和 `public/uploads/*`，绝不允许修改网站代码或工作流文件。
 
 ## 本地预览
 
