@@ -51,6 +51,12 @@ function isCurrent(href: string, exact: boolean) {
   return normPath === normHref || normPath.startsWith(`${normHref}/`);
 }
 
+const privacyLabel: Record<Lang, string> = {
+  'zh-cn': '隐私权政策',
+  'zh-tw': '隱私權政策',
+  en: 'Privacy Policy',
+};
+
 const isHomeTitle = title === dict.nav.home;
 const fullTitle = isHomeTitle
   ? `${dict.siteName} · Lux Vera — ${dict.siteTagline}`
@@ -242,6 +248,9 @@ const fullTitle = isHomeTitle
                   <a href={item.href}>{item.label}</a>
                 </li>
               ))}
+              <li>
+                <a href="/1/">{privacyLabel[lang]}</a>
+              </li>
             </ul>
           </div>
 
@@ -262,7 +271,10 @@ const fullTitle = isHomeTitle
         <div class="footer-bottom">
           <span>© {new Date().getFullYear()} {dict.footer.copyright}</span>
           <span>
-            {dict.footer.peace} ·{' '}
+            <a href="https://173682.xyz/1" style="color: var(--accent-gold-soft);">
+              {privacyLabel[lang]} / Privacy Policy
+            </a>{' '}
+            · {dict.footer.peace} ·{' '}
             <a
               href="https://github.com/holamian827-oss/catholic-site"
               target="_blank"

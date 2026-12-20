@@ -16,6 +16,7 @@ const STATIC_PATHS: Array<{ suffix: string; changefreq: string; priority: string
   { suffix: '/liturgy/', changefreq: 'weekly', priority: '0.9' },
   { suffix: '/articles/', changefreq: 'weekly', priority: '0.9' },
   { suffix: '/contact/', changefreq: 'monthly', priority: '0.7' },
+  { suffix: '/privacy/', changefreq: 'monthly', priority: '0.6' },
 ];
 
 function escapeXml(str: string): string {
@@ -63,6 +64,16 @@ export const GET: APIRoute = async () => {
       );
     }
   }
+
+  urls.push(
+    [
+      '  <url>',
+      `    <loc>${escapeXml(`${SITE}/1/`)}</loc>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.6</priority>',
+      '  </url>',
+    ].join('\n')
+  );
 
   for (const article of articles) {
     const lang = article.data.lang ?? 'zh-cn';

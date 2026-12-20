@@ -1,0 +1,266 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import type { Lang } from '../../i18n/translations';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'zh-cn' } = Astro.props;
+
+const headings: Record<Lang, { pageTitle: string; pageDesc: string; eyebrow: string; title: string; lead: string }> = {
+  'zh-cn': {
+    pageTitle: '隐私权政策 · Privacy Policy',
+    pageDesc: '真光福传（https://173682.xyz）与 vpp 应用的隐私权政策及 Google API 用户数据使用说明（符合 Google API Services User Data Policy）。',
+    eyebrow: 'PRIVACY POLICY · 隐私权政策',
+    title: '隐私权政策 / Privacy Policy',
+    lead: '适用于真光福传（Lux Vera，https://173682.xyz）网站及关联应用 vpp · 生效与更新日期：2026 年 12 月 20 日',
+  },
+  'zh-tw': {
+    pageTitle: '隱私權政策 · Privacy Policy',
+    pageDesc: '真光福傳（https://173682.xyz）與 vpp 應用的隱私權政策及 Google API 使用者資料說明（符合 Google API Services User Data Policy）。',
+    eyebrow: 'PRIVACY POLICY · 隱私權政策',
+    title: '隱私權政策 / Privacy Policy',
+    lead: '適用於真光福傳（Lux Vera，https://173682.xyz）網站及關聯應用 vpp · 生效與更新日期：2026 年 12 月 20 日',
+  },
+  en: {
+    pageTitle: 'Privacy Policy',
+    pageDesc: 'Privacy Policy for Lux Vera (https://173682.xyz) and the vpp application, including Google API Services User Data Policy Limited Use disclosures.',
+    eyebrow: 'PRIVACY POLICY',
+    title: 'Privacy Policy / 隐私权政策',
+    lead: 'Applies to Lux Vera (https://173682.xyz) and the associated vpp application · Effective & Last Updated: December 20, 2026',
+  },
+};
+
+const h = headings[lang];
+---
+
+<Layout title={h.pageTitle} description={h.pageDesc} lang={lang} switchBaseSubPath="/privacy/">
+  <section class="page-banner">
+    <div class="container">
+      <div class="eyebrow">{h.eyebrow}</div>
+      <h1>{h.title}</h1>
+      <p class="lead">{h.lead}</p>
+    </div>
+  </section>
+
+  <!-- English Policy (for Google OAuth Verification & international readers) -->
+  <section class="section">
+    <div class="container policy-wrap">
+      <article class="card card-accent policy-card">
+        <div class="eyebrow">ENGLISH</div>
+        <h2>Privacy Policy for vpp &amp; Lux Vera (173682.xyz)</h2>
+        <p class="meta-line"><strong>Last updated:</strong> December 20, 2026 · <strong>Contact:</strong> <a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a></p>
+
+        <h3>1. Overview</h3>
+        <p>
+          This Privacy Policy explains how <strong>vpp</strong> (a personal software utility associated with
+          <a href="https://173682.xyz">https://173682.xyz</a>) and the static website <strong>Lux Vera (173682.xyz)</strong>
+          access, collect, use, store, share, and protect information, including data received through Google OAuth and Google APIs.
+        </p>
+
+        <h3>2. Information We Access &amp; Collect</h3>
+        <ul>
+          <li>
+            <strong>Google Drive API Data (<code>https://www.googleapis.com/auth/drive.file</code>):</strong>
+            When you explicitly authorize <strong>vpp</strong> via Google OAuth, the application requests only the
+            non-sensitive, per-file <code>drive.file</code> scope. This grants access <em>solely</em> to the dedicated
+            folder (<code>xdrive-relay</code>) and files created or explicitly opened by <strong>vpp</strong>. It does
+            <strong>not</strong> access, read, modify, or delete any other personal files in your Google Drive.
+          </li>
+          <li>
+            <strong>OAuth Tokens:</strong> Upon authorization, an OAuth 2.0 refresh token and temporary access token are
+            issued by Google solely to authenticate API requests on your behalf.
+          </li>
+          <li>
+            <strong>Website Visitors (173682.xyz):</strong> Lux Vera is a static website. It does not require user
+            accounts, does not place advertising or third-party tracking cookies, and stores only your selected interface
+            language preference locally in your browser (<code>localStorage</code> key <code>luxvera_lang_pref</code>).
+          </li>
+        </ul>
+
+        <h3>3. How We Use Information</h3>
+        <p>Google user data accessed by <strong>vpp</strong> is used strictly to provide the core functionality initiated by you:</p>
+        <ul>
+          <li>Creating and managing the dedicated application folder (<code>xdrive-relay</code>) in your Google Drive;</li>
+          <li>Reading, writing, listing, and removing temporary encrypted data objects inside that folder at your request;</li>
+          <li>Authenticating API sessions using your authorized OAuth credentials.</li>
+        </ul>
+        <p>We do <strong>not</strong> use Google user data for advertising, marketing, profiling, analytics, or training AI/ML models.</p>
+
+        <h3>4. Data Storage, Security &amp; Protection</h3>
+        <ul>
+          <li>OAuth tokens and configuration credentials are stored exclusively in the user's own authorized client and self-hosted server environment — never on a public or shared multi-tenant database.</li>
+          <li>All communication with Google APIs is transmitted strictly over encrypted HTTPS (TLS).</li>
+          <li>Application payload objects written to Google Drive are encrypted prior to upload.</li>
+        </ul>
+
+        <h3>5. Data Sharing &amp; Disclosure</h3>
+        <p>
+          We do <strong>not</strong> sell, rent, trade, or transfer your Google user data or personal information to any
+          third party, except as strictly necessary to operate Google API requests authorized by you or as required by
+          applicable law.
+        </p>
+
+        <h3>6. Data Retention, Deletion &amp; Revoking Access</h3>
+        <ul>
+          <li><strong>Revoke Access Anytime:</strong> You may revoke <strong>vpp</strong>'s access to your Google Account at any time via <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a>.</li>
+          <li><strong>Delete Data:</strong> You may delete the <code>xdrive-relay</code> folder and all files created by <strong>vpp</strong> directly from your Google Drive at any time, and remove the local/server credentials to erase all stored tokens.</li>
+          <li><strong>Deletion Requests:</strong> For any privacy inquiry or data deletion request, email <a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a>. We respond promptly (typically within 7 days).</li>
+        </ul>
+
+        <h3>7. Google API Services User Data Policy — Limited Use Disclosure</h3>
+        <div class="notice-box">
+          <strong>Limited Use Compliance:</strong> vpp's use and transfer to any other app of information received from
+          Google APIs will adhere to the
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </div>
+
+        <h3>8. Changes to This Policy</h3>
+        <p>
+          We may update this Privacy Policy as needed to reflect changes to the application or legal requirements.
+          Updated versions will always be posted at <a href="https://173682.xyz/1">https://173682.xyz/1</a> with a revised date.
+        </p>
+
+        <h3>9. Contact Us</h3>
+        <p>
+          Operator: Lux Vera (<code>173682.xyz</code>) / <strong>vpp</strong><br />
+          Email: <a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a><br />
+          Website: <a href="https://173682.xyz">https://173682.xyz</a>
+        </p>
+      </article>
+
+      <!-- Chinese Policy -->
+      <article class="card card-burgundy policy-card">
+        <div class="eyebrow">中文说明</div>
+        <h2>隐私权政策（vpp 与真光福传 173682.xyz）</h2>
+        <p class="meta-line"><strong>最后更新：</strong>2026 年 12 月 20 日 · <strong>联系邮箱：</strong><a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a></p>
+
+        <h3>一、适用范围</h3>
+        <p>
+          本隐私权政策说明 <strong>vpp</strong>（与 <a href="https://173682.xyz">https://173682.xyz</a> 关联的个人工具应用）
+          及静态网站 <strong>真光福传 · Lux Vera（173682.xyz）</strong> 如何访问、收集、使用、存储、保护及处理信息，
+          包括通过 Google OAuth 与 Google API 获取的数据。
+        </p>
+
+        <h3>二、我们访问与收集的数据</h3>
+        <ul>
+          <li>
+            <strong>Google Drive API 权限（<code>https://www.googleapis.com/auth/drive.file</code>）：</strong>
+            当您主动授权 <strong>vpp</strong> 后，本应用仅申请最小权限范围 <code>drive.file</code>，
+            仅限访问由 <strong>vpp</strong> 自行创建或您明确打开的专用文件夹（<code>xdrive-relay</code>）及其内部文件，
+            <strong>绝不读取、修改或删除您 Google 云端硬盘中的其他私人文件</strong>。
+          </li>
+          <li>
+            <strong>OAuth 授权令牌：</strong>授权后由 Google 签发的访问令牌（Access Token）与刷新令牌（Refresh Token），仅用于代表您执行上述 API 请求。
+          </li>
+          <li>
+            <strong>网站访问者（173682.xyz）：</strong>本站为开源静态网站，无需注册账号，不使用广告或第三方追踪 Cookie，
+            仅在您的浏览器本地 <code>localStorage</code> 中保存界面语言偏好（<code>luxvera_lang_pref</code>）。
+          </li>
+        </ul>
+
+        <h3>三、数据使用方式</h3>
+        <ul>
+          <li>在您的 Google Drive 中创建并管理专用文件夹（<code>xdrive-relay</code>）；</li>
+          <li>按您的操作请求读写、列出与清理该文件夹内的临时加密数据文件；</li>
+          <li>使用您授权的 OAuth 凭证维持 API 身份验证。</li>
+        </ul>
+        <p>我们<strong>不会</strong>将任何 Google 用户数据用于广告投放、营销推广、用户画像、数据分析或 AI 模型训练。</p>
+
+        <h3>四、数据存储、安全与共享</h3>
+        <ul>
+          <li>OAuth 凭证仅保存于用户本人授权的客户端与自托管服务器环境中，不会上传至公共或第三方数据库；</li>
+          <li>与 Google API 的全部通信均通过 HTTPS（TLS）加密传输，写入网盘的数据文件在上传前均已加密；</li>
+          <li>我们<strong>不会</strong>向任何第三方出售、出租、交易或共享您的 Google 用户数据或个人信息（法律法规明确要求的情况除外）。</li>
+        </ul>
+
+        <h3>五、数据保留、删除与撤销授权</h3>
+        <ul>
+          <li>您可随时前往 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 账号权限管理页面</a> 撤销 <strong>vpp</strong> 的授权；</li>
+          <li>您可随时在 Google 云端硬盘中直接删除 <code>xdrive-relay</code> 文件夹及其全部文件；</li>
+          <li>如有隐私查询或数据删除请求，请发邮件至 <a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a>，我们将在收到后尽快处理（通常 7 天内）。</li>
+        </ul>
+
+        <h3>六、Google API 服务用户数据政策（受限使用声明）</h3>
+        <div class="notice-box">
+          <strong>vpp</strong> 对从 Google API 收到的信息的使用及向任何其他应用的传输，均严格遵守
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>，
+          包括其中的<strong>受限使用（Limited Use）</strong>要求。
+        </div>
+
+        <h3>七、联系方式</h3>
+        <p>
+          运营方：真光福传 · Lux Vera（<code>173682.xyz</code>）/ <strong>vpp</strong><br />
+          电子邮箱：<a href="mailto:holamian827@gmail.com">holamian827@gmail.com</a><br />
+          官方网站：<a href="https://173682.xyz">https://173682.xyz</a>
+        </p>
+      </article>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .policy-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 880px;
+  }
+
+  .policy-card h2 {
+    margin-bottom: 0.4rem;
+  }
+
+  .policy-card h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.55rem;
+    font-size: 1.12rem;
+    color: var(--bg-navy);
+  }
+
+  .policy-card p,
+  .policy-card li {
+    color: var(--text-muted);
+    line-height: 1.75;
+  }
+
+  .policy-card ul {
+    padding-left: 1.35rem;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .policy-card li {
+    margin-bottom: 0.45rem;
+  }
+
+  .policy-card code {
+    font-size: 0.88em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    background: var(--bg-parchment);
+    border: 1px solid var(--border-subtle);
+    color: var(--bg-navy);
+    word-break: break-all;
+  }
+
+  .meta-line {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .notice-box {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    color: var(--text-main);
+    padding: 0.95rem 1.1rem;
+    border-left: 3px solid var(--accent-gold);
+    background: var(--bg-cream);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    line-height: 1.65;
+  }
+</style>
